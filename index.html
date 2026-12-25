@@ -70,6 +70,25 @@
   .btn.ghost{background:transparent}
   .btn.small{padding:6px 11px;font-size:13px;border-radius:10px;min-height:36px}
 
+  /* ---------- selo de conexão (topo, sempre visível) ---------- */
+  .conn-badge{
+    display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);
+    background:rgba(16,29,51,.75);color:var(--muted);border-radius:999px;
+    padding:8px 14px;font-weight:800;font-size:13px;white-space:nowrap;min-height:40px;
+  }
+  .conn-badge .dot{flex:0 0 10px;width:10px;height:10px;border-radius:99px;background:#64748b}
+  .conn-badge.is-on{color:#bbf7d0;border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.08)}
+  .conn-badge.is-on .dot{background:var(--green);box-shadow:0 0 10px rgba(74,222,128,.8)}
+  .conn-badge.is-busy{color:#fde68a;border-color:rgba(250,204,21,.55);background:rgba(250,204,21,.08)}
+  .conn-badge.is-busy .dot{background:var(--yellow);box-shadow:0 0 10px rgba(250,204,21,.8);animation:connPulse 1s ease-in-out infinite}
+  @keyframes connPulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .sync-ico{display:inline-block;font-weight:900;line-height:1}
+  .is-syncing .sync-ico{animation:connSpin .8s linear infinite}
+  @keyframes connSpin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){
+    .conn-badge.is-busy .dot,.is-syncing .sync-ico{animation:none}
+  }
+
   /* ---------- herói: título + contadores (A) | próximo vídeo (A) ---------- */
   .hero-grid{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.35fr);gap:20px;align-items:stretch;margin-bottom:16px}
   .hero-left{display:flex;flex-direction:column;justify-content:center;gap:0;padding:6px 2px}
@@ -472,6 +491,12 @@
   }
   .toast.show{transform:translate(-50%,0);opacity:1}
   .toast.warn{background:#2a1408;border-color:var(--orange);color:#ffedd5}
+  .toast.has-action{pointer-events:auto;display:flex;align-items:center;gap:14px;text-align:left}
+  .toast-action{
+    flex:0 0 auto;border:1px solid currentColor;background:rgba(255,255,255,.08);color:inherit;
+    border-radius:9px;padding:6px 12px;font-weight:900;font-size:13px;min-height:36px;
+  }
+  .toast-action:hover{background:rgba(255,255,255,.18)}
 
   .suggest-tag{
     display:inline-flex;align-items:center;gap:4px;margin-top:auto;align-self:flex-start;
@@ -549,7 +574,9 @@
       </span>
     </div>
     <div class="actions">
+      <span class="conn-badge" id="connBadge" role="status" aria-live="polite" title="Estado da conexão com o Google"><span class="dot" aria-hidden="true"></span><span id="connBadgeText">Não conectado</span></span>
       <button class="btn google" id="btnConnectTop" type="button" title="Conectar com Google e sincronizar (leitura e edição só com sua confirmação)"><span class="g" aria-hidden="true"><i class="b">G</i></span> Conectar com Google</button>
+      <button class="btn small" id="btnSyncNowTop" type="button" style="display:none" title="Buscar os programados direto do canal agora"><span class="sync-ico" aria-hidden="true">↻</span> Sincronizar agora</button>
       <button class="btn primary" id="btnNew" type="button">＋ Novo vídeo</button>
       <button class="btn cyan" id="btnDownloadHtml" type="button">⬇ Baixar HTML</button>
       <button class="btn" id="btnExportPng" type="button" title="Baixar imagem PNG com a grade dos próximos programados">🖼 Exportar grade PNG</button>
@@ -671,8 +698,10 @@
       <b>leitura e edição</b> — os vídeos <b>programados</b> entram com data, hora e capinha, e os
       <b>não listados recentes</b> vão pra gaveta “Sem data”, sem duplicar o que já está na grade.
       Alteração de <b>data/hora ou título</b> feita aqui só muda no YouTube depois da sua
-      <b>confirmação</b>, mostrando o que vai mudar. Ao abrir o site, se você já autorizou antes,
-      ele tenta sincronizar sozinho.</p>
+      <b>confirmação</b>, mostrando o que vai mudar. Depois de conectar uma vez, a conexão fica
+      <b>lembrada neste navegador</b>: ao atualizar ou reabrir a página ela volta sozinha e
+      sincroniza sem pedir login de novo — só pede reconectar se a sessão do Google expirar de
+      verdade e a renovação automática não rolar.</p>
     <p class="sync-note" style="margin-top:0">⚠ Nesta <b>prévia aqui</b> o login pode bloquear (o ambiente
       segura o retorno do Google). Se bloquear, sincronize pelo
       <a href="https://fluxosonorooficial.github.io/calendario-wagnaoplay/" target="_blank" rel="noopener" style="color:var(--yellow);font-weight:800">site do calendário</a>
@@ -681,8 +710,9 @@
     <div class="sync-actions">
       <button class="btn primary" id="btnConnect" type="button">▶ Conectar com Google e sincronizar</button>
       <button class="btn cyan" id="btnSameTab" type="button" style="display:none">Abrir login nesta aba</button>
-      <button class="btn cyan" id="btnSyncAgain" type="button" style="display:none">↻ Sincronizar de novo</button>
+      <button class="btn cyan" id="btnSyncAgain" type="button" style="display:none"><span class="sync-ico" aria-hidden="true">↻</span> Sincronizar agora</button>
       <button class="btn ghost" id="btnSwitchChannel" type="button" style="display:none">Trocar de canal/conta</button>
+      <button class="btn ghost" id="btnDisconnect" type="button" style="display:none" title="Apaga a conexão lembrada neste navegador">Desconectar</button>
       <span class="hint" id="connectHint"></span>
     </div>
 
@@ -758,8 +788,10 @@
 
     <p class="privacy-note">🔒 Privacidade: o acesso permite ler o canal e editar vídeos, mas o calendário
       <b>nunca altera nada no YouTube sem a sua confirmação</b> na tela, mostrando antes o que vai mudar
-      (data/hora e/ou título). Não posta nem apaga vídeo. O Client ID não é senha, e o token do Google
-      fica só na memória desta aba: fechou a página, ele some.</p>
+      (data/hora e/ou título). Não posta nem apaga vídeo. O Client ID não é senha. Pra você não precisar
+      conectar toda vez que atualizar a página, o token de acesso do Google fica guardado
+      <b>só neste navegador</b> (neste aparelho), até expirar ou você apertar <b>Desconectar</b> — ele
+      <b>nunca</b> vai pro backup JSON, pro HTML baixado nem pra imagem da grade.</p>
   </section>
 
   <section class="save-note">
@@ -1234,12 +1266,28 @@
   }
 
   var toastTimer = null;
-  function toast(msg, warn){
+  /* toast(msg, warn) ou toast(msg, warn, "Tentar de novo", fn) */
+  function toast(msg, warn, actionLabel, actionFn){
     var t = $("toast");
-    t.textContent = msg;
-    t.className = "toast show" + (warn ? " warn" : "");
+    t.textContent = "";
+    var span = document.createElement("span");
+    span.textContent = msg;
+    t.appendChild(span);
+    if(actionLabel && actionFn){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "toast-action";
+      b.textContent = actionLabel;
+      b.addEventListener("click", function(){
+        clearTimeout(toastTimer);
+        t.className = "toast";
+        actionFn();
+      });
+      t.appendChild(b);
+    }
+    t.className = "toast show" + (warn ? " warn" : "") + (actionLabel && actionFn ? " has-action" : "");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ t.className = "toast"; }, 3200);
+    toastTimer = setTimeout(function(){ t.className = "toast"; }, actionLabel && actionFn ? 7000 : 3200);
   }
 
   /* ---------- choque de grade ----------
@@ -1739,7 +1787,7 @@
   });
 
   /* ---------- alteração aqui muda no YouTube (com confirmação) ---------- */
-  function ytConnected(){ return !!(ytToken && Date.now() < ytTokenExp); }
+  function ytConnected(){ return !!(ytToken && Date.now() < ytTokenExp - 30000); }
   function applyYtUpdate(item, newData){
     var id = ytId(item.link);
     var changeTitle = item.title !== newData.title;
@@ -1767,7 +1815,10 @@
         return res.json().catch(function(){ return {}; }).then(function(b){
           if(!res.ok){
             var msg = (b.error && b.error.message) || ("HTTP " + res.status);
-            if(res.status === 401) throw new Error("O login do Google expirou. Conecte de novo e tente outra vez.");
+            if(res.status === 401){
+              clearAuth(true); connState = "off"; needsReconnect = true; refreshConnectUi();
+              throw new Error("A sessão do Google expirou. Aperte “Reconectar com Google” no topo e tente outra vez — nada foi alterado no YouTube.");
+            }
             if(res.status === 403 && /insufficient|permission|scope/i.test(msg))
               throw new Error("O login atual ainda é só de leitura. Aperte “Trocar de canal/conta” (ou conectar de novo) e permita a edição — aí a alteração aplica no YouTube.");
             throw new Error("O YouTube recusou a alteração: " + msg);
@@ -2050,6 +2101,8 @@
     html = html.replace(/<script>window\.__CAL_SEED__=[\s\S]*?<\/script>/, "");
     var seedTag = "<scr" + "ipt>window.__CAL_SEED__=" + seed + ";</scr" + "ipt>";
     if(html.indexOf(marker) >= 0) html = html.replace(marker, marker + "\n" + seedTag);
+    /* O token do Google NUNCA vai pro HTML baixado (só a grade vai). */
+    if(typeof ytToken === "string" && ytToken) html = html.split(ytToken).join("");
     downloadBlob(html, "text/html;charset=utf-8", "calendario-videos-wagnaoplay.html");
     toast("⬇ Arquivo HTML baixado — abre offline no PC e no celular.");
   });
@@ -2061,8 +2114,19 @@
   var DEFAULT_CLIENT_ID = "853712204667-9n49o79nqjbh80e5ncag0i0snb52iktg.apps.googleusercontent.com";
   var LAST_SYNC_KEY = "wagnaoplay-calendario-last-sync";
   var CONSENT_KEY = "wagnaoplay-calendario-google-consent";
-  var ytToken = null;      /* só na memória — nunca salvo */
-  var ytTokenExp = 0;
+  /* Conexão lembrada: token + expiração + escopo + canal ficam SÓ no
+     localStorage deste navegador (nunca em backup/HTML/exportação),
+     pra atualizar a página não pedir login de novo. Desconectar apaga. */
+  var AUTH_KEY = "wagnaoplay-calendario-google-auth-v1";
+  var ytToken = null;
+  var ytTokenExp = 0;      /* instante (ms) em que o token expira de verdade */
+  var ytScope = "";
+  var ytChannelTitle = "";
+  var ytChannelHandle = "";
+  var connState = "off";   /* off | busy (conectando/reconectando) | on */
+  var needsReconnect = false; /* já houve consentimento, mas a sessão caiu */
+  var renewTimer = null;
+  var renewPromise = null;
   var syncing = false;
   var isFilePage = location.protocol === "file:";
 
@@ -2082,6 +2146,90 @@
     return location.protocol === "http:" &&
       (location.hostname === "localhost" || location.hostname === "127.0.0.1");
   }
+  /* ---------- conexão lembrada neste navegador ---------- */
+  function persistAuth(){
+    try{
+      localStorage.setItem(AUTH_KEY, JSON.stringify({
+        accessToken: ytToken || "",
+        expiresAt: ytTokenExp || 0,
+        scope: ytScope || "",
+        channelTitle: ytChannelTitle || "",
+        channelHandle: ytChannelHandle || "",
+        clientId: clientIdValue()
+      }));
+    }catch(e){ /* sem armazenamento: segue só nesta aba */ }
+  }
+  function readStoredAuth(){
+    try{
+      var raw = localStorage.getItem(AUTH_KEY);
+      if(!raw) return null;
+      var data = JSON.parse(raw);
+      return (data && typeof data === "object") ? data : null;
+    }catch(e){ return null; }
+  }
+  /* "1" = já autorizou; "0" = apertou Desconectar (não reconecta
+     sozinho); ausente + última sincronização antiga = autorizou numa
+     versão anterior do calendário. */
+  function hasConsent(){
+    try{
+      var v = localStorage.getItem(CONSENT_KEY);
+      if(v === "1") return true;
+      if(v === "0") return false;
+      return !!localStorage.getItem(LAST_SYNC_KEY);
+    }catch(e){ return false; }
+  }
+  /* Apaga token/canal salvos. keepChannel: mantém só o nome do canal e o
+     consentimento (sessão expirada — dá pra tentar renovar/reconectar).
+     Sem keepChannel é o Desconectar de verdade: some tudo da conexão. */
+  function clearAuth(keepChannel){
+    ytToken = null; ytTokenExp = 0; ytScope = "";
+    if(renewTimer){ clearTimeout(renewTimer); renewTimer = null; }
+    if(keepChannel){
+      persistAuth();
+    }else{
+      ytChannelTitle = ""; ytChannelHandle = ""; needsReconnect = false;
+      try{
+        localStorage.removeItem(AUTH_KEY);
+        localStorage.setItem(CONSENT_KEY, "0"); /* desconectou: nao reconecta sozinho */
+      }catch(e){}
+      var info = $("channelInfo");
+      info.innerHTML = ""; info.className = "channel-info";
+    }
+  }
+  function channelLabel(){
+    return ytChannelTitle || "WAGNAOPLAY";
+  }
+  /* Selo do topo + botões de conectar/sincronizar/desconectar, num lugar só. */
+  function updateConnUi(){
+    var badge = $("connBadge"), badgeText = $("connBadgeText");
+    var connected = connState === "on";
+    var busy = connState === "busy";
+    badge.className = "conn-badge" + (connected ? " is-on" : busy ? " is-busy" : "");
+    badgeText.textContent = connected ? "Conectado · " + channelLabel()
+      : busy ? ((needsReconnect || hasConsent()) ? "Reconectando…" : "Conectando…")
+      : "Não conectado";
+    badge.title = connected
+      ? "Conectado no canal " + channelLabel() + (ytChannelHandle ? " (" + ytChannelHandle + ")" : "") +
+        " — a conexão fica lembrada neste navegador."
+      : busy ? "Tentando restaurar a conexão com o Google sem pedir login…"
+      : needsReconnect
+        ? "A sessão do Google expirou. Sua grade está salva — reconecte quando quiser sincronizar ou editar no YouTube."
+        : "Conecte com o Google pra sincronizar direto do canal. Depois da primeira vez, a conexão fica lembrada neste navegador.";
+    var gIcon = '<span class="g" aria-hidden="true"><i class="b">G</i></span> ';
+    $("btnConnectTop").style.display = connected ? "none" : "";
+    $("btnConnectTop").innerHTML = gIcon + (needsReconnect ? "Reconectar com Google" : "Conectar com Google");
+    $("btnSyncNowTop").style.display = connected ? "" : "none";
+    $("btnSyncNowTop").className = "btn small" + (syncing ? " is-syncing" : "");
+    $("btnSyncNowTop").disabled = !!syncing || busy;
+    $("btnConnect").style.display = connected ? "none" : "";
+    $("btnConnect").textContent = needsReconnect
+      ? "↻ Reconectar com Google e sincronizar"
+      : "▶ Conectar com Google e sincronizar";
+    $("btnSyncAgain").style.display = connected ? "" : "none";
+    $("btnSyncAgain").className = "btn cyan" + (syncing ? " is-syncing" : "");
+    $("btnSwitchChannel").style.display = (connected || needsReconnect) ? "" : "none";
+    $("btnDisconnect").style.display = (connected || needsReconnect) ? "" : "none";
+  }
   function refreshConnectUi(){
     var btn = $("btnConnect"), hint = $("connectHint");
     if(isFilePage || !isWebPage()){
@@ -2089,28 +2237,59 @@
       hint.textContent = "Arquivo local: o login não funciona aqui — sincronize pelo site do calendário.";
     }else if(syncing){
       btn.disabled = true;
-      hint.textContent = "Sincronizando…";
+      hint.textContent = "Sincronizando… a grade continua usável enquanto isso.";
+    }else if(connState === "busy"){
+      btn.disabled = true;
+      hint.textContent = "Reconectando com o Google…";
     }else if(!clientIdOk()){
       btn.disabled = true;
       hint.textContent = "Client ID vazio ou incompleto — recarregue a página pra voltar o já criado pra você.";
+    }else if(connState === "on"){
+      btn.disabled = false;
+      hint.textContent = "Conectado · " + channelLabel() +
+        " — atualizar a página não pede login de novo.";
+    }else if(needsReconnect){
+      btn.disabled = false;
+      hint.textContent = "A sessão do Google expirou e a renovação automática não rolou. " +
+        "Sua grade está salva aqui — reconecte só quando quiser sincronizar ou editar no YouTube.";
     }else{
       btn.disabled = false;
       hint.textContent = "Leitura e edição só com confirmação — na tela do Google, escolha o canal WAGNAOPLAY.";
     }
     $("btnSyncAgain").disabled = !!syncing;
     $("btnSameTab").disabled = !!syncing;
+    $("btnDisconnect").disabled = !!syncing;
+    $("btnSwitchChannel").disabled = !!syncing;
+    updateConnUi();
+  }
+  function spDayKey(dateObj){
+    var parts = {};
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(dateObj).forEach(function(p){ parts[p.type] = p.value; });
+    return parts.year + "-" + parts.month + "-" + parts.day;
+  }
+  function fmtLastSync(when){
+    var hora = when.toLocaleTimeString("pt-BR", {
+      timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    });
+    var hoje = spDayKey(new Date());
+    var dia = spDayKey(when);
+    if(dia === hoje) return "hoje às " + hora;
+    var ontem = spDayKey(new Date(Date.now() - 86400000));
+    if(dia === ontem) return "ontem às " + hora;
+    return when.toLocaleDateString("pt-BR", {
+      timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric"
+    }) + " às " + hora;
   }
   function showLastSync(){
     var saved = "";
     try{ saved = localStorage.getItem(LAST_SYNC_KEY) || ""; }catch(e){}
     var when = saved ? new Date(saved) : null;
     if(when && !isNaN(when.getTime())){
-      var txt = when.toLocaleString("pt-BR", {
-        timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric",
-        hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-      }).replace(", ", " às ");
       $("lastSyncText").innerHTML =
-        "✔ <b>Última sincronização pelo login do Google: " + esc(txt) + "</b> — direto do canal.";
+        "✔ <b>Última sincronização: " + esc(fmtLastSync(when)) + "</b> — direto do canal " +
+        esc(channelLabel()) + " pelo login do Google.";
       return;
     }
     $("lastSyncText").innerHTML =
@@ -2211,12 +2390,33 @@
     var panel = document.querySelector(".sync-panel");
     if(panel && panel.scrollIntoView) panel.scrollIntoView({block: "start"});
   }
-  function acceptGoogleToken(token, expiresIn){
-    ytToken = token; /* so na memoria — nunca salvo */
+  /* Guarda o token (neste navegador) e agenda a renovação antes de
+     expirar. sync=false é a renovação em segundo plano: não sincroniza
+     nem mexe na tela, pra não interromper edição em andamento. */
+  function setGoogleToken(token, expiresIn, scope, sync){
+    ytToken = token;
+    ytTokenExp = Date.now() + Math.max(60, parseInt(expiresIn, 10) || 3600) * 1000;
+    if(scope) ytScope = scope;
+    if(!ytScope) ytScope = YT_SCOPE;
+    needsReconnect = false;
+    connState = "on";
     try{ localStorage.setItem(CONSENT_KEY, "1"); }catch(e){}
-    ytTokenExp = Date.now() + Math.max(60, (parseInt(expiresIn, 10) || 3600) - 60) * 1000;
+    persistAuth();
+    scheduleRenew();
     $("btnSameTab").style.display = "none";
-    syncYouTube();
+    refreshConnectUi();
+    if(sync) syncYouTube();
+  }
+  function acceptGoogleToken(token, expiresIn, scope){
+    setGoogleToken(token, expiresIn, scope, true);
+  }
+  /* Login/renovação falhou: selo volta pra cinza e, se já houve
+     consentimento, o botão vira “Reconectar” — sem travar a página
+     nem apagar a grade. */
+  function authFailed(){
+    if(connState === "busy") connState = "off";
+    if(!ytToken && hasConsent()) needsReconnect = true;
+    refreshConnectUi();
   }
   function stopPopupWatcher(){
     if(authPopupTimer){ clearInterval(authPopupTimer); authPopupTimer = null; }
@@ -2235,6 +2435,7 @@
           type: "wagnaoplay-google-auth",
           access_token: params.access_token || "",
           expires_in: params.expires_in || "",
+          scope: params.scope || "",
           error: params.error || "",
           error_description: params.error_description || "",
           state: params.state || ""
@@ -2250,14 +2451,16 @@
     clearOAuthState();
     scrollToSyncPanel();
     if(params.error){
+      authFailed();
       syncStatus("⚠ " + friendlyOAuthError(params.error, params.error_description), "err");
       return true;
     }
     if(!expected || params.state !== expected){
+      authFailed();
       syncStatus("⚠ A resposta do Google não conferiu na etapa de segurança (state). Aperte “Conectar com Google e sincronizar” e tenta de novo.", "err");
       return true;
     }
-    acceptGoogleToken(params.access_token, params.expires_in);
+    acceptGoogleToken(params.access_token, params.expires_in, params.scope);
     return true;
   }
 
@@ -2268,10 +2471,11 @@
     clearOAuthState();
     scrollToSyncPanel();
     if(ev.data.error){
+      authFailed();
       syncStatus("⚠ " + friendlyOAuthError(ev.data.error, ev.data.error_description), "err");
       return;
     }
-    acceptGoogleToken(ev.data.access_token, ev.data.expires_in);
+    acceptGoogleToken(ev.data.access_token, ev.data.expires_in, ev.data.scope);
   }
 
   function newAuthUrl(){
@@ -2340,9 +2544,10 @@
           clientIdValue(),
           function(response){
             if(response && response.access_token){
-              acceptGoogleToken(response.access_token, response.expires_in);
+              acceptGoogleToken(response.access_token, response.expires_in, response.scope);
             }else{
               var code = (response && response.error) || "";
+              authFailed();
               $("btnSameTab").style.display = "";
               syncStatus("⚠ " + friendlyOAuthError(code, response && response.error_description) +
                 " Se repetir, use o botão “Abrir login nesta aba” aqui do lado (caminho alternativo).", "err");
@@ -2351,10 +2556,12 @@
           function(err){
             var type = (err && err.type) || "";
             if(type === "popup_closed"){
+              authFailed();
               syncStatus("A janela do Google foi fechada antes de concluir o login (etapa: janela de autorização). Aperte conectar de novo e escolha o canal WAGNAOPLAY.", "err");
             }else if(type === "popup_failed_to_open"){
               authViaPopupRedirect("O navegador bloqueou a janela do Google (etapa: abrir o popup do login). Tentando o caminho alternativo…");
             }else{
+              authFailed();
               $("btnSameTab").style.display = "";
               syncStatus("⚠ O login do Google falhou na etapa da janela de autorização" +
                 (type ? " (" + type + ")" : "") +
@@ -2378,14 +2585,16 @@
   }
 
   function authAndSync(){
-    if(syncing) return;
-    if(ytToken && Date.now() < ytTokenExp){ syncYouTube(); return; }
+    if(syncing || connState === "busy") return;
+    if(ytConnected()){ syncYouTube(); return; }
     if(!clientIdOk()){ syncStatus("O Client ID está vazio ou incompleto — recarregue a página pra voltar o já criado pra você.", "err"); return; }
     if(!isWebPage()){
       syncStatus("⚠ O login do Google só funciona num endereço web (https) — em arquivo local ele não abre (etapa: endereço da página). Sincronize pelo site do calendário ou peça pra Muse conferir o Studio.", "err");
       return;
     }
     $("btnSameTab").style.display = "none";
+    connState = "busy";
+    refreshConnectUi();
     authViaGis();
   }
 
@@ -2393,26 +2602,122 @@
     return /(^|\.)github\.io$/.test(location.hostname) ||
            location.hostname === "localhost" || location.hostname === "127.0.0.1";
   }
-  /* Ao abrir o site: se ja houve consentimento, tenta token silencioso
-     e sincroniza. Se bloquear/falhar, nada de erro feio — fica o botao. */
-  function tryAutoSync(){
-    if(syncing || ytConnected() || !isWebPage() || !isSiteHost() || !clientIdOk()) return;
-    var consent = "";
-    try{ consent = localStorage.getItem(CONSENT_KEY) || localStorage.getItem(LAST_SYNC_KEY) || ""; }catch(e){}
-    if(!consent) return;
-    loadGis().then(function(){
-      var client = google.accounts.oauth2.initTokenClient(gisTokenClientConfig(
-        clientIdValue(),
-        function(response){
-          if(response && response.access_token) acceptGoogleToken(response.access_token, response.expires_in);
-          else $("connectHint").textContent = "Sincronização automática não rolou desta vez — aperte conectar quando quiser.";
-        },
-        function(){
-          $("connectHint").textContent = "Sincronização automática não rolou desta vez — aperte conectar quando quiser.";
+
+  /* Renovação silenciosa: pede token novo sem tela de escolha
+     (prompt vazio). Só funciona se já houve consentimento e a sessão
+     do Google continua viva; se falhar, quem chamou mostra o
+     “Reconectar” discreto — nada de travar a página. */
+  function silentRenew(){
+    if(renewPromise) return renewPromise;
+    renewPromise = new Promise(function(resolve, reject){
+      var done = false;
+      var timer = setTimeout(function(){ finish(new Error("renovacao-demorou")); }, 15000);
+      function finish(err, response){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        renewPromise = null;
+        if(err) reject(err); else resolve(response);
+      }
+      loadGis().then(function(){
+        var client;
+        try{
+          client = google.accounts.oauth2.initTokenClient(gisTokenClientConfig(
+            clientIdValue(),
+            function(response){
+              if(response && response.access_token) finish(null, response);
+              else finish(new Error((response && response.error) || "sem-token"));
+            },
+            function(err){ finish(new Error((err && err.type) || "renovacao-bloqueada")); }
+          ));
+          client.requestAccessToken({prompt: ""});
+        }catch(e){ finish(e); }
+      }).catch(function(e){ finish(e); });
+    });
+    return renewPromise;
+  }
+
+  function editingOpen(){
+    return $("formOverlay").classList.contains("open") ||
+           $("confirmOverlay").classList.contains("open");
+  }
+  /* Renova sozinho ~5 min antes de expirar, enquanto a página estiver
+     aberta. Se estiver editando um vídeo, espera fechar (sem popup no
+     meio da edição); se a sessão cair de vez, vira “Reconectar”. */
+  function scheduleRenew(){
+    if(renewTimer){ clearTimeout(renewTimer); renewTimer = null; }
+    if(!ytToken || !ytTokenExp) return;
+    var delay = ytTokenExp - Date.now() - 5 * 60 * 1000;
+    if(delay < 1000) delay = 1000;
+    renewTimer = setTimeout(function(){
+      renewTimer = null;
+      if(!ytToken) return;
+      if(editingOpen() && ytTokenExp - Date.now() > 90000){
+        renewTimer = setTimeout(scheduleRenew, 30000);
+        return;
+      }
+      if(!isWebPage() || !clientIdOk()) return;
+      silentRenew().then(function(response){
+        setGoogleToken(response.access_token, response.expires_in, response.scope, false);
+      }).catch(function(){
+        if(Date.now() >= ytTokenExp - 60000){
+          clearAuth(true);
+          connState = "off";
+          needsReconnect = true;
+          refreshConnectUi();
+        }else{
+          renewTimer = setTimeout(scheduleRenew, 60000);
         }
-      ));
-      client.requestAccessToken({prompt: ""});
-    }).catch(function(){ /* silencioso: botao manual continua */ });
+      });
+    }, delay);
+  }
+
+  /* Ao abrir/atualizar a página:
+     1) token guardado ainda válido (margem de 2 min) → restaura a
+        conexão, mostra “Conectado · canal” e sincroniza sozinho;
+     2) token expirado mas já houve consentimento → tenta renovação
+        silenciosa; só se falhar aparece o “Reconectar” discreto;
+     3) nunca conectou → selo cinza, botão normal de conectar. */
+  function restoreConnection(){
+    refreshConnectUi();
+    if(!isWebPage() || !clientIdOk()) return;
+    var stored = readStoredAuth();
+    if(stored && stored.clientId && stored.clientId !== clientIdValue()){
+      stored = null; /* Client ID trocou: conexão antiga não vale */
+      try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
+    }
+    if(stored){
+      ytChannelTitle = stored.channelTitle || "";
+      ytChannelHandle = stored.channelHandle || "";
+      ytScope = stored.scope || "";
+    }
+    var validUntil = stored ? (parseInt(stored.expiresAt, 10) || 0) : 0;
+    if(stored && stored.accessToken && validUntil - Date.now() > 2 * 60 * 1000){
+      ytToken = stored.accessToken;
+      ytTokenExp = validUntil;
+      needsReconnect = false;
+      connState = "on";
+      scheduleRenew();
+      refreshConnectUi();
+      syncYouTube();
+      return;
+    }
+    if(!hasConsent() && !stored){ refreshConnectUi(); return; }
+    /* Expirou (ou é a primeira abertura depois desta atualização, com
+       consentimento antigo): tenta renovar sem pedir clique. Fora do
+       site (prévia), não abre janela sozinho — fica o Reconectar. */
+    needsReconnect = true;
+    if(!isSiteHost()){ refreshConnectUi(); return; }
+    connState = "busy";
+    refreshConnectUi();
+    silentRenew().then(function(response){
+      setGoogleToken(response.access_token, response.expires_in, response.scope, true);
+    }).catch(function(){
+      clearAuth(true); /* apaga o token vencido, mantém canal/consentimento */
+      connState = "off";
+      needsReconnect = true;
+      refreshConnectUi();
+    });
   }
 
   /* Fluxo reserva: popup + redirecionamento OAuth implicito. */
@@ -2425,6 +2730,7 @@
     var popup = null;
     try{ popup = window.open(url, "wagnaoplayGoogleLogin", "width=520,height=680,menubar=no,toolbar=no"); }catch(e){}
     if(!popup || popup.closed){
+      authFailed();
       $("btnSameTab").style.display = "";
       syncStatus("⚠ " + prefix + "O navegador bloqueou a janela do Google (etapa: abrir o popup). Use o botão “Abrir login nesta aba” aqui do lado, permita pop-ups pra esta página e tenta de novo, ou sincronize pelo site do calendário.", "err");
       return;
@@ -2435,8 +2741,10 @@
     authPopupTimer = setInterval(function(){
       if(authPopup && authPopup.closed){
         stopPopupWatcher();
-        if(!authMessageReceived)
+        if(!authMessageReceived){
+          authFailed();
           syncStatus("A janela do Google foi fechada antes de concluir o login. Se nela apareceu erro de endereço de retorno (redirect_uri_mismatch), manda pra Muse o endereço de retorno mostrado no painel, pra cadastrar no Google.", "err");
+        }
       }
     }, 700);
   }
@@ -2459,7 +2767,7 @@
   function friendlySyncError(e){
     var msg = (e && e.message) || String(e);
     if(e && e.status === 401)
-      return "O login do Google expirou. Aperte “Conectar com Google e sincronizar” pra entrar de novo.";
+      return "A sessão do Google expirou. Sua grade continua salva aqui — aperte “Reconectar com Google” pra entrar de novo.";
     if(e && e.status === 403 && (e.reason === "accessNotConfigured" || /has not been used|is disabled|SERVICE_DISABLED/i.test(msg)))
       return "A YouTube Data API v3 ainda não está ativada no seu projeto. No Google Cloud: APIs e serviços → Biblioteca → YouTube Data API v3 → Ativar. Depois sincronize de novo.";
     if(e && e.status === 403 && /quota/i.test(msg + (e.reason || "")))
@@ -2496,9 +2804,10 @@
     return na.length > 14 && nb.length > 14 && (na.indexOf(nb) >= 0 || nb.indexOf(na) >= 0);
   }
 
-  function syncYouTube(){
+  function syncYouTube(retried){
     if(syncing) return;
     syncing = true; refreshConnectUi();
+    var handedOff = false; /* 401 -> renovacao silenciosa assume a vez */
     var now = new Date();
     var channelTitle = "";
 
@@ -2509,6 +2818,11 @@
       if(!ch) throw new Error("Nenhum canal encontrado nessa conta do Google.");
       channelTitle = ch.snippet.title || "";
       var handle = ch.snippet.customUrl || "";
+      ytChannelTitle = channelTitle;
+      ytChannelHandle = handle;
+      connState = "on"; needsReconnect = false;
+      persistAuth(); /* canal conectado fica lembrado junto do token */
+      updateConnUi();
       var isWagnao = normTitle(channelTitle) === "wagnaoplay";
       var info = $("channelInfo");
       info.innerHTML = "Conectado no canal <b>" + esc(channelTitle) + "</b>" +
@@ -2516,8 +2830,6 @@
         (isWagnao ? "✔ É o WAGNAOPLAY, canal certo!"
                   : "⚠ Atenção: esse não parece o WAGNAOPLAY. Se conectou o canal errado, use “Trocar de canal/conta” e escolha o WAGNAOPLAY na tela do Google.");
       info.className = "channel-info show";
-      $("btnSyncAgain").style.display = "";
-      $("btnSwitchChannel").style.display = "";
       var uploads = ch.contentDetails && ch.contentDetails.relatedPlaylists &&
                     ch.contentDetails.relatedPlaylists.uploads;
       if(!uploads) throw new Error("Não achei a lista de vídeos desse canal.");
@@ -2647,14 +2959,42 @@
         atualizados + " atualizado(s), " + novos + " novo(s) na grade" +
         (ignorados ? " (" + ignorados + " público(s) já postado(s) fora da grade — só entram programados e não listados)" : "") + "." +
         (savedOk ? "" : " ⚠ Mas não coube no armazenamento do navegador — exporte o backup JSON."), "ok");
-      toast("✔ Grade sincronizada com o YouTube!");
+      toast("✔ Sincronizado com " + channelTitle + " · " + fmtLastSync(new Date()));
     })
     .catch(function(e){
-      if(e && e.status === 401){ ytToken = null; ytTokenExp = 0; }
+      /* Token venceu no meio: renova sozinho uma vez e tenta de novo,
+         sem pedir clique. Só se a renovação falhar é que vira Reconectar. */
+      if(e && e.status === 401 && !retried && isWebPage() && isSiteHost() && hasConsent()){
+        handedOff = true;
+        connState = "busy";
+        syncStatus("A sessão do Google venceu — renovando sozinho, sem precisar conectar de novo…", "info");
+        updateConnUi();
+        return silentRenew().then(function(response){
+          syncing = false;
+          setGoogleToken(response.access_token, response.expires_in, response.scope, false);
+          syncYouTube(true);
+        }).catch(function(){
+          syncing = false;
+          clearAuth(true);
+          connState = "off"; needsReconnect = true;
+          syncStatus("⚠ A sessão do Google expirou e a renovação automática não rolou. " +
+            "Sua grade continua salva aqui — aperte “Reconectar com Google” quando quiser sincronizar de novo.", "err");
+          toast("⚠ Sessão do Google expirada — grade salva aqui.", true, "Reconectar", function(){ authAndSync(); });
+          refreshConnectUi();
+        });
+      }
+      if(e && e.status === 401){
+        clearAuth(true);
+        connState = "off"; needsReconnect = true;
+      }
       syncStatus("⚠ " + friendlySyncError(e), "err");
+      toast("⚠ Não consegui sincronizar agora — sua grade continua salva aqui.", true,
+        (e && e.status === 401) ? "Reconectar" : "Tentar de novo",
+        function(){ if(ytConnected()) syncYouTube(); else authAndSync(); });
     })
     .then(function(){
-      syncing = false; refreshConnectUi();
+      if(!handedOff) syncing = false;
+      refreshConnectUi();
     });
   }
 
@@ -2687,7 +3027,9 @@
         if(val) localStorage.setItem(CLIENT_ID_KEY, val);
         else localStorage.removeItem(CLIENT_ID_KEY);
       }catch(e){}
-      ytToken = null; ytTokenExp = 0; /* Client ID mudou: login anterior não vale */
+      clearAuth(true); /* Client ID mudou: conexão anterior não vale */
+      connState = "off";
+      needsReconnect = hasConsent();
       refreshConnectUi();
     });
     $("btnConnect").addEventListener("click", function(){ authAndSync(); });
@@ -2703,16 +3045,50 @@
       syncStatus("Abrindo o login do Google nesta aba… escolha o canal WAGNAOPLAY e permita o acesso de leitura e edição.", "info");
       window.location.assign(newAuthUrl());
     });
-    $("btnSyncAgain").addEventListener("click", function(){
-      if(ytToken && Date.now() < ytTokenExp) syncYouTube();
+    function syncNow(){
+      if(ytConnected()) syncYouTube();
       else authAndSync();
-    });
+    }
+    $("btnSyncAgain").addEventListener("click", syncNow);
+    $("btnSyncNowTop").addEventListener("click", syncNow);
     $("btnSwitchChannel").addEventListener("click", function(){
-      ytToken = null; ytTokenExp = 0;
+      clearAuth(true); /* esquece o token atual; o canal novo sobrescreve ao sincronizar */
+      connState = "off";
       authAndSync(); /* prompt=select_account: o Google pede pra escolher a conta/canal de novo */
     });
+    $("btnDisconnect").addEventListener("click", function(){
+      clearAuth(false); /* apaga token, canal e consentimento lembrados */
+      connState = "off";
+      refreshConnectUi();
+      syncStatus("Desconectado neste navegador — a conexão lembrada foi apagada. " +
+        "Sua grade continua salva aqui; conecte de novo quando quiser sincronizar.", "info");
+      toast("Desconectado — conexão lembrada apagada neste navegador.");
+    });
 
-    if(!handleAuthReturn()) setTimeout(tryAutoSync, 700);
+    /* Voltou pra aba depois de um tempo: se o token venceu ou está pra
+       vencer, renova sozinho (sem interromper edição aberta). */
+    document.addEventListener("visibilitychange", function(){
+      if(document.hidden || syncing || connState === "busy") return;
+      showLastSync();
+      if(!isWebPage() || !clientIdOk() || !hasConsent()) return;
+      if(ytToken && ytTokenExp - Date.now() > 5 * 60 * 1000) return;
+      if(editingOpen()) return;
+      if(ytToken){
+        silentRenew().then(function(response){
+          setGoogleToken(response.access_token, response.expires_in, response.scope, false);
+        }).catch(function(){
+          if(Date.now() >= ytTokenExp){
+            clearAuth(true); connState = "off"; needsReconnect = true; refreshConnectUi();
+          }
+        });
+      }else if(needsReconnect && isSiteHost()){
+        restoreConnection();
+      }
+    });
+    /* “hoje às HH:MM” continua certo com a página aberta. */
+    setInterval(showLastSync, 60000);
+
+    if(!handleAuthReturn()) setTimeout(restoreConnection, 350);
   }
 
   /* ---------- instalar como aplicativo (PWA no site) ---------- */
