@@ -98,14 +98,16 @@
     padding:9px 12px;font-size:14px;
   }
   .toolbar .field{flex:0 1 180px}
-  .stats{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
-  .stat{background:var(--bg2);border:1px solid var(--line-soft);border-radius:11px;padding:6px 12px;font-size:13px;color:var(--muted);text-align:center}
-  .stat b{display:block;font-size:17px;color:var(--text);line-height:1.1}
+  .summary-strip{margin-bottom:14px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stat{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line-soft);border-radius:14px;padding:12px 10px;font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+  .stat b{display:block;font-size:26px;font-weight:900;color:var(--text);line-height:1.1;margin-bottom:2px}
+  #btnShowPosted[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);background:rgba(34,211,238,.12)}
   .stat b.c{color:var(--cyan)} .stat b.y{color:var(--yellow)} .stat b.r{color:var(--red)}
 
   /* ---------- layout principal ---------- */
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start}
-  .panel{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px}
+  .panel{background:linear-gradient(180deg,#0e1830,var(--panel) 140px);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
   .panel h2{margin:0;font-size:18px;font-weight:900;letter-spacing:-.01em}
 
   .cal-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
@@ -120,7 +122,7 @@
   .weekdays span:first-child{color:var(--pink)}
   .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
   .day{
-    min-height:104px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(10,17,32,.55);
+    min-height:122px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(10,17,32,.55);
     padding:6px;cursor:pointer;position:relative;transition:border-color .15s,background .15s;
     display:flex;flex-direction:column;gap:4px;overflow:hidden;
   }
@@ -128,6 +130,12 @@
   .day.other{opacity:.42}
   .day.today{border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow) inset}
   .day.clash{border-color:var(--red-line);background:rgba(220,38,38,.10)}
+  .day.past-day{background:rgba(8,12,20,.72)}
+  .day.past-day .day-num{color:var(--muted2)}
+  .day.weekend{background:rgba(34,211,238,.045)}
+  .day.weekend .day-num{color:#a5c8e8}
+  .day.today{background:rgba(250,204,21,.07)}
+  .day-num{font-size:14px}
   .day.drop-ok{border-color:var(--cyan);background:rgba(34,211,238,.14)}
   .day-num{font-size:13px;font-weight:800;color:var(--muted);display:flex;justify-content:space-between;align-items:center;line-height:1}
   .day.today .day-num{color:var(--yellow)}
@@ -137,18 +145,26 @@
   .day:hover .day-add{opacity:1}
 
   .chip{
-    display:block;width:100%;text-align:left;border:1px solid;border-radius:9px;
-    padding:5px 7px;font-size:11.5px;font-weight:700;line-height:1.3;cursor:grab;
+    display:block;width:100%;text-align:left;border:1px solid;border-radius:10px;
+    padding:6px;font-size:12px;font-weight:700;line-height:1.3;cursor:grab;
     overflow:hidden;
   }
   .chip:active{cursor:grabbing}
   .chip .chip-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .chip .chip-meta{display:block;font-size:10px;font-weight:800;opacity:.85;margin-top:2px;letter-spacing:.02em}
+  .chip .chip-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:10.5px;font-weight:800;opacity:.92;margin-top:4px;letter-spacing:.02em}
+  .chip-badge{font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:1px 7px;border:1px solid}
+  .chip-badge.longo{color:var(--cyan);border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.14)}
+  .chip-badge.short{color:var(--yellow);border-color:rgba(250,204,21,.6);background:rgba(250,204,21,.14)}
+  .chip.past .chip-badge{color:#94a3b8;border-color:#475569;background:rgba(100,116,139,.18)}
+  .chip.st-nao-listado{border-color:rgba(192,132,252,.55);background:rgba(192,132,252,.12);color:#f3e8ff}
   .chip.longo{background:rgba(34,211,238,.13);border-color:rgba(34,211,238,.5);color:#cffafe}
   .chip.short{background:rgba(250,204,21,.13);border-color:rgba(250,204,21,.55);color:#fef9c3}
   .chip.clash{border-color:var(--red-line);box-shadow:0 0 0 1px var(--red-line);background:rgba(220,38,38,.18);color:#fee2e2}
-  .chip.done{opacity:.55}
-  .chip.done .chip-title{text-decoration:line-through}
+  /* já postado / dia que passou: cinza e apagado, nunca vermelho */
+  .chip.past{background:rgba(100,116,139,.13);border-color:#334155;color:#a8b6cc}
+  .chip.past .chip-meta{color:#7d8fae;opacity:1}
+  .chip.past .thumb-wrap{border-color:#2b3a52}
+  .chip.past .thumb-img{filter:saturate(.4) brightness(.82)}
 
   /* ---------- capinhas (thumbnails) ---------- */
   .thumb-wrap{
@@ -157,11 +173,12 @@
   }
   .thumb-wrap img.thumb-img{width:100%;height:100%;object-fit:cover;display:block}
   .thumb-list{width:104px;aspect-ratio:16/9}
-  .thumb-next{width:min(330px,100%);aspect-ratio:16/9;border-radius:13px;border-color:rgba(250,204,21,.4)}
+  .thumb-next{width:min(430px,100%);aspect-ratio:16/9;border-radius:14px;border-color:rgba(250,204,21,.45);box-shadow:0 14px 34px rgba(0,0,0,.45)}
   .thumb-form{width:300px;max-width:100%;aspect-ratio:16/9}
   .thumb-list .thumb-ph{padding:6px 6px 25px}
   .thumb-list .ph-title{-webkit-line-clamp:2;font-size:9.5px}
-  .chip .thumb-wrap{width:100%;aspect-ratio:16/9;margin-bottom:5px;border-radius:6px}
+  .chip .thumb-wrap{width:100%;aspect-ratio:16/9;margin-bottom:6px;border-radius:7px}
+  .chip .thumb-img{filter:none;opacity:1}
   .thumb-ph{
     position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:3px;padding:8px;text-align:center;color:var(--muted);
@@ -204,12 +221,20 @@
   .legend .lg-longo{background:rgba(34,211,238,.2);border-color:var(--cyan)}
   .legend .lg-short{background:rgba(250,204,21,.2);border-color:var(--yellow)}
   .legend .lg-clash{background:rgba(220,38,38,.25);border-color:var(--red-line)}
+  .legend .lg-past{background:rgba(100,116,139,.25);border-color:#475569}
   .legend .lg-today{background:transparent;border-color:var(--yellow)}
 
   /* ---------- lateral ---------- */
   .side{display:flex;flex-direction:column;gap:14px}
   .side .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
   .count-pill{background:var(--panel2);border:1px solid var(--line);color:var(--cyan);font-weight:900;font-size:12px;border-radius:999px;padding:2px 10px}
+  .week-head{margin:10px 2px 0;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan)}
+  .week-head:first-child{margin-top:0}
+  .drawer-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:18px;font-weight:900;list-style:none}
+  .drawer-summary::-webkit-details-marker{display:none}
+  .drawer-summary::after{content:"▸";color:var(--muted);font-size:16px;margin-left:auto}
+  #noDateDetails[open] .drawer-summary::after{content:"▾"}
+  .drawer-sub{font-size:12.5px;font-weight:700;color:var(--muted)}
   .vlist{display:flex;flex-direction:column;gap:8px}
   .vitem{
     display:flex;gap:11px;width:100%;text-align:left;align-items:flex-start;
@@ -218,6 +243,8 @@
   }
   .vitem:hover{border-color:var(--cyan-dim)}
   .vitem.clash{border-color:var(--red-line);background:rgba(220,38,38,.08)}
+  .vitem.past{opacity:.72}
+  .vitem.past .thumb-img{filter:saturate(.4) brightness(.82)}
   .date-badge{
     flex:0 0 46px;text-align:center;border-radius:10px;padding:5px 2px;
     background:var(--panel2);border:1px solid var(--line);
@@ -362,21 +389,22 @@
     .wrap{padding:14px 10px 48px}
     .panel{padding:12px 10px}
     .grid,.weekdays{gap:4px}
-    .day{min-height:82px;padding:4px;border-radius:10px}
+    .day{min-height:104px;padding:4px;border-radius:10px}
     .day-num{font-size:12px}
     .today-tag{display:none}
-    .chip{font-size:10px;padding:4px 5px;border-radius:7px}
-    .chip .chip-title{-webkit-line-clamp:3;overflow-wrap:normal;word-break:normal}
+    .chip{font-size:10.5px;padding:4px;border-radius:8px}
+    .chip .chip-title{-webkit-line-clamp:2;overflow-wrap:break-word;word-break:break-word}
     .chip .chip-meta{font-size:9px}
-    .chip-type,.clash-word{display:none}
-    .chip .thumb-wrap{display:none}
+    .chip-type,.chip-check,.clash-word{display:none}
+    .chip .thumb-wrap{margin-bottom:4px;border-radius:5px}
     .thumb-list{width:92px}
     .thumb-next{width:100%}
     .day-add{display:none}
     .form-grid{grid-template-columns:1fr 1fr}
     .check-grid{grid-template-columns:1fr}
-    .stats{margin-left:0;width:100%}
-    .stat{flex:1}
+    .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+    .stat b{font-size:22px}
+    .side{order:-1}
     .toolbar .field{flex:1 1 140px}
     .actions .btn{flex:1 1 auto;justify-content:center}
   }
@@ -392,7 +420,7 @@
     <div>
       <p class="kicker">WAGNAOPLAY · Grade de programação</p>
       <h1>Calendário de <span class="hl">Vídeos</span></h1>
-      <p class="subtitle">Clique num dia para adicionar um vídeo. Clique num vídeo para editar. Arraste um vídeo para outro dia para remarcar.</p>
+      <p class="subtitle">Só os <b>vídeos programados</b> aparecem na grade. Clique num dia para adicionar, num vídeo para editar, ou arraste para remarcar.</p>
     </div>
     <div class="actions">
       <button class="btn primary" id="btnNew" type="button">＋ Novo vídeo</button>
@@ -401,6 +429,10 @@
   </header>
 
   <section class="next-card" id="nextCard" aria-live="polite"></section>
+
+  <section class="summary-strip" aria-label="Resumo da grade">
+    <div class="stats" id="stats"></div>
+  </section>
 
   <div id="alertArea"></div>
 
@@ -421,7 +453,8 @@
         <option>Longo</option><option>Short</option>
       </select>
     </div>
-    <div class="stats" id="stats"></div>
+    <button class="btn small" id="btnShowPosted" type="button" aria-pressed="false"
+      title="Mostrar também os vídeos já postados e os dias que passaram">👁 Mostrar postados</button>
   </section>
 
   <div class="layout">
@@ -439,7 +472,8 @@
       <div class="legend">
         <span><i class="lg-longo"></i>Vídeo longo</span>
         <span><i class="lg-short"></i>Short</span>
-        <span><i class="lg-clash"></i>Choque na grade</span>
+        <span><i class="lg-clash"></i>Vermelho = choque na grade futura (programados batendo)</span>
+        <span><i class="lg-past"></i>Cinza = já postado / dia que passou (não é choque)</span>
         <span><i class="lg-today"></i>Hoje</span>
       </div>
     </main>
@@ -454,12 +488,14 @@
       </section>
 
       <section class="panel dropzone" id="noDatePanel" aria-label="Vídeos sem data">
-        <div class="panel-head">
-          <h2>Sem data</h2>
-          <span class="count-pill" id="noDateCount">0</span>
-        </div>
-        <div class="vlist" id="noDateList"></div>
-        <p class="hint" style="margin-top:10px">Arraste um vídeo para cá para tirar a data dele, ou clique para agendar.</p>
+        <details id="noDateDetails">
+          <summary class="drawer-summary">
+            <span>🗂 Sem data <span class="drawer-sub">(não listados)</span></span>
+            <span class="count-pill" id="noDateCount">0</span>
+          </summary>
+          <div class="vlist" id="noDateList" style="margin-top:12px"></div>
+          <p class="hint" style="margin-top:10px">Gaveta separada da grade: arraste um vídeo para cá para tirar a data dele, arraste daqui para um dia para programar, ou clique para agendar.</p>
+        </details>
       </section>
     </aside>
   </div>
@@ -954,11 +990,17 @@
     toastTimer = setTimeout(function(){ t.className = "toast"; }, 3200);
   }
 
-  /* ---------- choque de grade ---------- */
+  /* ---------- choque de grade ----------
+     Vermelho SÓ para choque na grade futura: vídeos com data de hoje em
+     diante E status Programado. Vídeo já postado ou de dia que passou
+     NUNCA gera choque nem borda vermelha. */
+  function isScheduledFuture(item){
+    return !!item.date && item.date >= toKey(new Date()) && item.status === "Programado";
+  }
   function computeClashes(){
     var byDay = {};
     videos.forEach(function(item){
-      if(!item.date) return;
+      if(!isScheduledFuture(item)) return;
       (byDay[item.date] = byDay[item.date] || []).push(item);
     });
     var clashDays = {};   // date -> [motivos]
@@ -997,16 +1039,29 @@
   function filtering(){
     return $("searchInput").value.trim() || $("filterStatus").value || $("filterType").value;
   }
+  /* Vista padrão: SÓ vídeos programados futuros. Postados/passados só
+     aparecem com o botão "Mostrar postados" ligado (desligado por padrão;
+     os dados continuam salvos, só ficam fora da vista). */
+  var showPosted = false;
+  function visibleInGrade(item){
+    return showPosted || isScheduledFuture(item);
+  }
+  function isPast(item){
+    return item.status === "Postado" || (!!item.date && item.date < toKey(new Date()));
+  }
 
   /* ---------- render ---------- */
-  var viewYear = 2026, viewMonth = 11; // dezembro/2026
+  var _now = new Date();
+  var viewYear = _now.getFullYear(), viewMonth = _now.getMonth();
   var clashes = {days:{}, ids:{}};
 
   function chipHtml(item){
-    var meta = (clashes.ids[item.id] ? "⚠ " : "") + (item.time ? item.time : "hora a conferir") +
-      '<span class="chip-type"> · ' + item.type + '</span> · ' + checkCount(item) + "/5";
+    var meta = (clashes.ids[item.id] ? "⚠ " : "") + (item.time ? item.time + "h" : "hora a conferir") +
+      ' <span class="chip-badge ' + (item.type === "Short" ? "short" : "longo") + '">' + item.type + '</span>' +
+      '<span class="chip-check"> · ☑ ' + checkCount(item) + "/5</span>";
     return '<button type="button" class="chip ' + (item.type === "Short" ? "short" : "longo") +
-      (clashes.ids[item.id] ? " clash" : "") + (item.status === "Postado" ? " done" : "") +
+      " " + statusClass(item.status) +
+      (clashes.ids[item.id] ? " clash" : "") + (isPast(item) ? " past" : "") +
       '" draggable="true" data-video="' + esc(item.id) + '" title="' + esc(item.title) + '">' +
       (thumbSources(item).length ? thumbHtml(item, "thumb-chip") : "") +
       '<span class="chip-title">' + esc(item.title) + '</span>' +
@@ -1029,6 +1084,7 @@
     var n = checkCount(item);
     var link = safeLink(item.link);
     return '<button type="button" class="vitem' + (clashes.ids[item.id] ? " clash" : "") +
+      (isPast(item) ? " past" : "") +
       '" draggable="true" data-video="' + esc(item.id) + '">' + badge +
       '<span class="vmain"><span class="vtitle">' + (clashes.ids[item.id] ? "⚠ " : "") + esc(item.title) + '</span>' +
       '<span class="vmeta"><span class="pill ' + (item.type === "Short" ? "short" : "longo") + '">' + item.type + '</span>' +
@@ -1040,9 +1096,7 @@
   }
 
   function renderNext(){
-    var todayKey = toKey(new Date());
-    var upcoming = videos.filter(function(x){ return x.date && x.date >= todayKey && x.status !== "Postado"; })
-                         .sort(byDateTime);
+    var upcoming = videos.filter(isScheduledFuture).sort(byDateTime);
     var card = $("nextCard");
     if(!upcoming.length){
       card.innerHTML = '<p class="next-label">▶ Próximo vídeo</p>' +
@@ -1051,7 +1105,7 @@
       return;
     }
     var item = upcoming[0];
-    var diff = Math.round((parseKey(item.date) - parseKey(todayKey)) / 86400000);
+    var diff = Math.round((parseKey(item.date) - parseKey(toKey(new Date()))) / 86400000);
     var when = diff === 0 ? "HOJE!" : diff === 1 ? "Amanhã" : "Em " + diff + " dias";
     var n = checkCount(item);
     var link = safeLink(item.link);
@@ -1076,29 +1130,28 @@
     var dates = Object.keys(clashes.days).sort();
     var area = $("alertArea");
     if(!dates.length){
-      area.innerHTML = '<div class="ok-bar">✔ Sem choque na grade — nenhum dia com vídeos batendo.</div>';
+      area.innerHTML = '<div class="ok-bar">✔ Sem choque na grade futura — vermelho só aparece quando vídeos <b>programados</b> batem daqui pra frente. Vídeo já postado não conta.</div>';
       return;
     }
     var lis = dates.map(function(date){
-      var titles = videos.filter(function(x){ return x.date === date; }).sort(byDateTime)
+      var titles = videos.filter(function(x){ return x.date === date && isScheduledFuture(x); }).sort(byDateTime)
         .map(function(x){ return "“" + x.title + "”"; }).join(" × ");
       return "<li><b>" + esc(fmtLong(date)) + ":</b> " + esc(clashes.days[date].join("; ")) +
         " — " + esc(titles) + "</li>";
     }).join("");
-    area.innerHTML = '<div class="alert" role="alert"><h2>⚠ ALERTA DE CHOQUE NA GRADE</h2><ul>' + lis + "</ul></div>";
+    area.innerHTML = '<div class="alert" role="alert"><h2>⚠ CHOQUE NA GRADE FUTURA</h2><ul>' + lis + "</ul></div>";
   }
 
   function renderStats(){
-    var todayKey = toKey(new Date());
-    var programados = videos.filter(function(x){ return x.status === "Programado" && x.date >= todayKey; }).length;
-    var shorts = videos.filter(function(x){ return x.type === "Short"; }).length;
+    var programados = videos.filter(isScheduledFuture).length;
+    var shorts = videos.filter(function(x){ return isScheduledFuture(x) && x.type === "Short"; }).length;
     var semData = videos.filter(function(x){ return !x.date; }).length;
     var clashCount = Object.keys(clashes.days).length;
     $("stats").innerHTML =
       '<div class="stat"><b class="c">' + programados + '</b>programados</div>' +
-      '<div class="stat"><b class="y">' + shorts + '</b>Shorts</div>' +
+      '<div class="stat"><b class="y">' + shorts + '</b>Shorts programados</div>' +
       '<div class="stat"><b>' + semData + '</b>sem data</div>' +
-      '<div class="stat"><b class="' + (clashCount ? "r" : "c") + '">' + clashCount + '</b>choques</div>';
+      '<div class="stat"><b class="' + (clashCount ? "r" : "c") + '">' + clashCount + '</b>choques futuros</div>';
   }
 
   function renderCalendar(){
@@ -1110,8 +1163,10 @@
     for(var i = 0; i < 42; i++){
       var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
       var key = toKey(d);
-      var dayVideos = videos.filter(function(x){ return x.date === key && matches(x); }).sort(byDateTime);
+      var dayVideos = videos.filter(function(x){ return x.date === key && matches(x) && visibleInGrade(x); }).sort(byDateTime);
       var classes = "day" + (d.getMonth() !== viewMonth ? " other" : "") +
+        (d.getDay() === 0 || d.getDay() === 6 ? " weekend" : "") +
+        (key < todayKey ? " past-day" : "") +
         (key === todayKey ? " today" : "") + (clashes.days[key] ? " clash" : "");
       html += '<div class="' + classes + '" data-day="' + key + '" role="button" tabindex="0" aria-label="Adicionar vídeo em ' + esc(fmtLong(key)) + '">' +
         '<div class="day-num"><span>' + d.getDate() + '</span>' +
@@ -1123,13 +1178,37 @@
     $("calGrid").innerHTML = html;
   }
 
+  function weekStartKey(key){
+    var d = parseKey(key);
+    return toKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()));
+  }
   function renderLists(){
     var todayKey = toKey(new Date());
-    var upcoming = videos.filter(function(x){ return x.date && x.date >= todayKey && matches(x); }).sort(byDateTime);
+    var upcoming = videos.filter(function(x){
+      return x.date && x.date >= todayKey && matches(x) && visibleInGrade(x);
+    }).sort(byDateTime);
     $("upcomingCount").textContent = upcoming.length;
-    $("upcomingList").innerHTML = upcoming.length
-      ? upcoming.map(itemHtml).join("")
-      : '<div class="empty">' + (filtering() ? "Nenhum vídeo bate com esse filtro." : "Nenhum vídeo programado daqui pra frente.") + "</div>";
+    if(!upcoming.length){
+      $("upcomingList").innerHTML = '<div class="empty">' +
+        (filtering() ? "Nenhum vídeo bate com esse filtro." : "Nenhum vídeo programado daqui pra frente.") + "</div>";
+    }else{
+      /* agrupado por semana (domingo a sábado, igual à grade do mês) */
+      var thisWeek = weekStartKey(todayKey);
+      var nextWeek = weekStartKey(toKey(new Date(parseKey(todayKey).getTime() + 7 * 86400000)));
+      var html = "", lastWeek = "";
+      upcoming.forEach(function(item){
+        var wk = weekStartKey(item.date);
+        if(wk !== lastWeek){
+          lastWeek = wk;
+          var label = wk === thisWeek ? "Esta semana"
+            : wk === nextWeek ? "Semana que vem"
+            : "Semana de " + parseKey(wk).toLocaleDateString("pt-BR",{day:"numeric",month:"long"});
+          html += '<h3 class="week-head">' + esc(label) + "</h3>";
+        }
+        html += itemHtml(item);
+      });
+      $("upcomingList").innerHTML = html;
+    }
 
     var noDate = videos.filter(function(x){ return !x.date && matches(x); })
       .sort(function(a,b){ return a.title.localeCompare(b.title,"pt-BR"); });
@@ -1205,7 +1284,7 @@
     $("fDate").value = item ? item.date : (presetDate || "");
     $("fTime").value = item ? item.time : "19:00";
     $("fType").value = item ? item.type : "Longo";
-    $("fStatus").value = item ? item.status : "Ideia";
+    $("fStatus").value = item ? item.status : "Programado";
     $("fChannel").value = item ? item.channel : "WAGNAOPLAY";
     $("fLink").value = item ? item.link : "";
     formThumb = item ? (item.thumb || "") : "";
@@ -1266,6 +1345,8 @@
     var savedOk = save();
     closeForm(); render();
     if(!savedOk) toast("⚠ Não coube no armazenamento do navegador — exporte o backup JSON pra não perder.", true);
+    else if(data.date && !visibleInGrade(data))
+      toast("✔ Salvo — mas fora da vista: a grade só mostra programados futuros (use “Mostrar postados” pra rever).", true);
     else toast(wasEditing ? "✔ Vídeo salvo: " + data.title : "✔ Vídeo adicionado: " + data.title);
     var after = computeClashes();
     if(data.date && after.days[data.date]) toast("⚠ Atenção: choque na grade nesse dia!", true);
@@ -1287,7 +1368,7 @@
     var copy = JSON.parse(JSON.stringify(item));
     copy.id = "v" + Date.now().toString(36) + Math.floor(Math.random()*999);
     copy.title = item.title + " (cópia)";
-    copy.status = "Ideia";
+    copy.status = "Programado";
     videos.push(copy);
     save(); render();
     openForm(copy);
@@ -1402,6 +1483,7 @@
     if(day){
       ev.preventDefault();
       item.date = day.getAttribute("data-day");
+      if(item.status === "Não listado") item.status = "Programado";
       save(); render();
       toast("📅 “" + item.title + "” movido para " + fmtShort(item.date) + ".");
       var after = computeClashes();
@@ -1409,6 +1491,7 @@
     }else if(noDate){
       ev.preventDefault();
       item.date = "";
+      if(item.status === "Programado") item.status = "Não listado";
       save(); render();
       toast("🗂 “" + item.title + "” foi para Sem data.");
     }
@@ -1427,6 +1510,18 @@
   ["searchInput","filterStatus","filterType"].forEach(function(id){
     $(id).addEventListener("input", function(){ renderCalendar(); renderLists(); });
     $(id).addEventListener("change", function(){ renderCalendar(); renderLists(); });
+  });
+  function setShowPosted(on){
+    showPosted = !!on;
+    var btn = $("btnShowPosted");
+    btn.setAttribute("aria-pressed", showPosted ? "true" : "false");
+    btn.textContent = showPosted ? "🙈 Esconder postados" : "👁 Mostrar postados";
+    renderCalendar(); renderLists();
+  }
+  $("btnShowPosted").addEventListener("click", function(){ setShowPosted(!showPosted); });
+  /* Filtrar por um status que não é Programado só faz sentido vendo tudo. */
+  $("filterStatus").addEventListener("change", function(){
+    if(this.value && this.value !== "Programado" && !showPosted) setShowPosted(true);
   });
   $("btnNew").addEventListener("click", function(){ openForm(null, ""); });
 
@@ -1477,7 +1572,7 @@
       "Isso apaga suas edições neste navegador e volta para a grade original (sincronizada do Studio em 25/12/2026: 30/12 a 26/01 + 3 sem data). Se quiser guardar o atual, exporte o backup JSON antes.",
       function(){
         videos = JSON.parse(JSON.stringify(INITIAL));
-        viewYear = 2026; viewMonth = 11;
+        var now = new Date(); viewYear = now.getFullYear(); viewMonth = now.getMonth();
         save(); render();
         toast("↺ Grade inicial restaurada.");
       });
@@ -1912,7 +2007,6 @@
     if(syncing) return;
     syncing = true; refreshConnectUi();
     var now = new Date();
-    var cutoff30 = now.getTime() - 30 * 86400000;
     var channelTitle = "";
 
     syncStatus("Buscando seu canal no YouTube…", "info");
@@ -1999,8 +2093,10 @@
           }
         }
 
-        if(cat === "publico" && !existing &&
-           (!publishedAt || publishedAt.getTime() < cutoff30)){ ignorados++; return; }
+        /* Público já postado NÃO entra na grade — só programados e a
+           gaveta de não listados/privados. Público que já existe aqui
+           só é atualizado (e fica fora da vista padrão). */
+        if(cat === "publico" && !existing){ ignorados++; return; }
         if(cat === "programado") programados++;
         if(cat === "gaveta") gaveta++;
 
@@ -2051,7 +2147,7 @@
       syncStatus("✔ Sincronizado com " + channelTitle + "! " +
         programados + " programado(s), " + gaveta + " não listado(s)/privado(s) na gaveta, " +
         atualizados + " atualizado(s), " + novos + " novo(s) na grade" +
-        (ignorados ? " (" + ignorados + " público(s) antigo(s) fora da grade, como combinado)" : "") + "." +
+        (ignorados ? " (" + ignorados + " público(s) já postado(s) fora da grade — só entram programados e não listados)" : "") + "." +
         (savedOk ? "" : " ⚠ Mas não coube no armazenamento do navegador — exporte o backup JSON."), "ok");
       toast("✔ Grade sincronizada com o YouTube!");
     })
