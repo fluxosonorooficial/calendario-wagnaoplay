@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#050b18" />
 <link rel="icon" href="data:," />
 <title>Calendário de Vídeos do YouTube — WAGNAOPLAY</title>
 <style>
@@ -108,7 +109,7 @@
   }
   .next-card:hover{border-color:rgba(34,211,238,.65);box-shadow:0 20px 48px rgba(0,0,0,.5),0 0 44px rgba(34,211,238,.16)}
   .next-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--yellow),var(--cyan))}
-  .next-flex{display:flex;gap:18px;align-items:stretch;height:100%}
+  .next-flex{display:flex;gap:18px;align-items:center;height:100%}
   .next-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
   .next-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
   .countdown{
@@ -252,10 +253,10 @@
     position:relative;display:block;flex:0 0 auto;overflow:hidden;border-radius:10px;
     border:1px solid var(--line);background:linear-gradient(135deg,#12233f,#0a1120 70%);
   }
-  .thumb-wrap img.thumb-img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb-wrap img.thumb-img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
   .thumb-list{width:112px;aspect-ratio:16/9}
   body[data-view="lista"] .thumb-list{width:172px}
-  .thumb-next{flex:0 0 44%;max-width:460px;min-height:230px;align-self:stretch;border-radius:14px;border-color:rgba(34,211,238,.45);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+  .thumb-next{flex:0 0 44%;width:44%;max-width:480px;aspect-ratio:16/9;align-self:center;border-radius:14px;border-color:rgba(34,211,238,.45);box-shadow:0 14px 34px rgba(0,0,0,.5)}
   .thumb-form{width:300px;max-width:100%;aspect-ratio:16/9}
   .thumb-list .thumb-ph{padding:6px 6px 25px}
   .thumb-list .ph-title{-webkit-line-clamp:2;font-size:9.5px}
@@ -460,7 +461,7 @@
   .form-error{display:none;background:var(--red-bg);border:1px solid var(--red-line);color:#fecaca;border-radius:11px;padding:10px 14px;font-size:14px;font-weight:600;margin-top:14px}
   .form-error.show{display:block}
   .confirm-sheet{max-width:440px}
-  .confirm-sheet p{color:var(--muted);line-height:1.55;font-size:15px}
+  .confirm-sheet p{color:var(--muted);line-height:1.55;font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
 
   .toast{
     position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -472,6 +473,17 @@
   .toast.show{transform:translate(-50%,0);opacity:1}
   .toast.warn{background:#2a1408;border-color:var(--orange);color:#ffedd5}
 
+  .suggest-tag{
+    display:inline-flex;align-items:center;gap:4px;margin-top:auto;align-self:flex-start;
+    font-size:10.5px;font-weight:900;letter-spacing:.03em;border-radius:999px;padding:3px 9px;
+    border:1px dashed rgba(250,204,21,.65);color:var(--yellow);background:rgba(250,204,21,.07);
+  }
+  .suggest-tag.short-sug{border-color:rgba(244,114,182,.65);color:var(--pink);background:rgba(244,114,182,.07)}
+  .week-day .suggest-tag{margin-top:2px}
+  .countdown{font-variant-numeric:tabular-nums}
+  .drawer-search{width:100%;background:#081226;border:1px solid var(--line);border-radius:11px;
+    padding:9px 12px;font-size:14px;color:var(--text);margin-top:12px}
+  #btnInstall[hidden]{display:none}
   @media(max-width:1080px){
     .hero-grid{grid-template-columns:1fr}
     .layout{grid-template-columns:1fr}
@@ -509,7 +521,7 @@
     .thumb-list,body[data-view="lista"] .thumb-list{width:96px}
     .vitem{gap:10px;padding:11px 6px}
     .vdate{display:none}
-    .thumb-next{min-height:0;aspect-ratio:16/9}
+    .thumb-next{min-height:0;aspect-ratio:16/9;align-self:stretch}
     .vdate b{font-size:18px}
     .day-add{display:none}
     .form-grid{grid-template-columns:1fr 1fr}
@@ -518,6 +530,7 @@
     .tabs{width:100%}
     .tabs button{flex:1;padding:7px 6px}
     .legend-dots{display:none}
+    .suggest-tag{font-size:9px;padding:2px 6px;max-width:100%;white-space:normal;line-height:1.25}
   }
   @media(prefers-reduced-motion:reduce){
     *{transition:none !important}
@@ -536,9 +549,11 @@
       </span>
     </div>
     <div class="actions">
-      <button class="btn google" id="btnConnectTop" type="button" title="Conectar com Google e sincronizar (somente leitura)"><span class="g" aria-hidden="true"><i class="b">G</i></span> Conectar com Google</button>
+      <button class="btn google" id="btnConnectTop" type="button" title="Conectar com Google e sincronizar (leitura e edição só com sua confirmação)"><span class="g" aria-hidden="true"><i class="b">G</i></span> Conectar com Google</button>
       <button class="btn primary" id="btnNew" type="button">＋ Novo vídeo</button>
       <button class="btn cyan" id="btnDownloadHtml" type="button">⬇ Baixar HTML</button>
+      <button class="btn" id="btnExportPng" type="button" title="Baixar imagem PNG com a grade dos próximos programados">🖼 Exportar grade PNG</button>
+      <button class="btn primary" id="btnInstall" type="button" hidden>📲 Instalar app</button>
     </div>
   </header>
 
@@ -637,7 +652,9 @@
             <span>🗂 Sem data <span class="drawer-sub">(não listados)</span></span>
             <span class="count-pill" id="noDateCount">0</span>
           </summary>
-          <div class="vlist" id="noDateList" style="margin-top:12px"></div>
+          <input type="search" class="drawer-search" id="noDateSearch" placeholder="🔎 Buscar na gaveta…" aria-label="Buscar na gaveta sem data" />
+          <p class="hint" id="noDateNote" style="margin-top:8px"></p>
+          <div class="vlist" id="noDateList" style="margin-top:6px"></div>
           <p class="hint" style="margin-top:10px">Gaveta separada da grade: arraste um vídeo para cá para tirar a data dele, arraste daqui para um dia para programar, ou clique para agendar.</p>
         </details>
       </section>
@@ -650,9 +667,12 @@
       <p id="lastSyncText" style="margin:0">✔ <b>Última sincronização do Studio: 25/12/2026 às 12:08</b> — feita pela Muse conferindo o YouTube Studio do WAGNAOPLAY.</p>
     </div>
     <p class="lead">No <b>site do calendário</b>, o login do Google funciona: aperte
-      <b>Conectar com Google e sincronizar</b>, escolha o canal <b>WAGNAOPLAY</b> e permita o acesso
-      <b>somente leitura</b> — os vídeos <b>programados</b> entram com data, hora e capinha, e os
-      <b>não listados</b> vão pra gaveta “Sem data”, sem duplicar o que já está na grade.</p>
+      <b>Conectar com Google e sincronizar</b>, escolha o canal <b>WAGNAOPLAY</b> e permita o acesso de
+      <b>leitura e edição</b> — os vídeos <b>programados</b> entram com data, hora e capinha, e os
+      <b>não listados recentes</b> vão pra gaveta “Sem data”, sem duplicar o que já está na grade.
+      Alteração de <b>data/hora ou título</b> feita aqui só muda no YouTube depois da sua
+      <b>confirmação</b>, mostrando o que vai mudar. Ao abrir o site, se você já autorizou antes,
+      ele tenta sincronizar sozinho.</p>
     <p class="sync-note" style="margin-top:0">⚠ Nesta <b>prévia aqui</b> o login pode bloquear (o ambiente
       segura o retorno do Google). Se bloquear, sincronize pelo
       <a href="https://fluxosonorooficial.github.io/calendario-wagnaoplay/" target="_blank" rel="noopener" style="color:var(--yellow);font-weight:800">site do calendário</a>
@@ -731,14 +751,15 @@
             <b>URIs de redirecionamento autorizados</b>, cole o <b>endereço de retorno</b> mostrado aqui em cima.</li>
           <li>Clique em <b>Criar</b>, copie o <b>Client ID</b> que aparecer e cole no campo aqui do calendário.</li>
           <li>No site do calendário, aperte <b>Conectar com Google e sincronizar</b>. Na tela do Google,
-            <b>escolha o canal WAGNAOPLAY</b> (sua conta tem vários canais) e permita o acesso de leitura.</li>
+            <b>escolha o canal WAGNAOPLAY</b> (sua conta tem vários canais) e permita o acesso de leitura e edição.</li>
         </ol>
       </details>
     </details>
 
-    <p class="privacy-note">🔒 Privacidade: o acesso é somente leitura — o calendário só lê o canal, não posta,
-      não apaga e não altera nada lá. O Client ID não é senha, e o token do Google fica só na memória desta
-      aba: fechou a página, ele some.</p>
+    <p class="privacy-note">🔒 Privacidade: o acesso permite ler o canal e editar vídeos, mas o calendário
+      <b>nunca altera nada no YouTube sem a sua confirmação</b> na tela, mostrando antes o que vai mudar
+      (data/hora e/ou título). Não posta nem apaga vídeo. O Client ID não é senha, e o token do Google
+      fica só na memória desta aba: fechou a página, ele some.</p>
   </section>
 
   <section class="save-note">
@@ -859,8 +880,84 @@
   function blankCheck(){ return {thumbnail:false,descricao:false,telaFinal:false,declaracoes:false,comentario:false}; }
   function v(id,title,date,time,type,status,notes,check,link){
     return {id:id,title:title,date:date,time:time,type:type,channel:"WAGNAOPLAY",status:status,
-            link:link||"",thumb:"",notes:notes||"",checklist:check||blankCheck()};
+            link:link||"",thumb:"",notes:notes||"",ytDate:"",checklist:check||blankCheck()};
   }
+  /*PURE-START*/
+  var KNOWN_NODATE_YT = {g7iyOPSVSuQ:1, "1DuLNFE4xxE":1, U5zBmdVljkg:1};
+  function ytIdOf(link){
+    var m = String(link || "").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?[^#]*?v=|shorts\/|embed\/|live\/|v\/))([\w-]{6,})/i);
+    return m ? m[1] : "";
+  }
+  /* Gaveta limpa: conhecidos da grade + nao listados recentes (90 dias
+     pela data do video no YouTube) + itens criados aqui. Nao listados
+     antigos vindos de sincronizacao (id "yt..." sem data conhecida ou
+     com mais de 90 dias) ficam fora da vista/contador, sem apagar. */
+  function isRecentNoDate(item, todayKey){
+    if(!item || item.date) return false;
+    if(KNOWN_NODATE_YT[ytIdOf(item.link)]) return true;
+    if(item.ytDate && /^\d{4}-\d{2}-\d{2}$/.test(item.ytDate)){
+      var diff = Math.round((Date.parse(todayKey + "T12:00:00Z") -
+                             Date.parse(item.ytDate + "T12:00:00Z")) / 86400000);
+      return diff >= 0 && diff <= 90;
+    }
+    if(/^yt/.test(item.id || "")) return false;
+    return true;
+  }
+  function countdownParts(ms){
+    if(ms <= 0) return {d:0,h:0,m:0,s:0,done:true};
+    var total = Math.floor(ms / 1000);
+    return {d:Math.floor(total/86400), h:Math.floor(total%86400/3600),
+            m:Math.floor(total%3600/60), s:total%60, done:false};
+  }
+  function spDateTimeISO(date, time){
+    return new Date(date + "T" + (time || "19:00") + ":00-03:00").toISOString();
+  }
+  function suggestionFor(dateKey, todayKey, hasScheduled){
+    if(hasScheduled || dateKey < todayKey) return null;
+    var wd = new Date(dateKey + "T12:00:00Z").getUTCDay();
+    if(wd === 3) return {type:"Short", time:"18:00", label:"★ sugerido Short 18h"};
+    if(wd === 6) return {type:"Longo", time:"19:00", label:"★ sugerido Longo 19h"};
+    return null;
+  }
+  /* Lista legivel do que muda no YouTube (confirmacao antes de aplicar). */
+  function describeChanges(oldItem, newData){
+    var out = [];
+    if(newData.title && oldItem.title !== newData.title)
+      out.push("Título: de \u201C" + oldItem.title + "\u201D para \u201C" + newData.title + "\u201D");
+    var oldWhen = oldItem.date ? oldItem.date + " às " + (oldItem.time || "19:00") + "h" : "sem data (não listado)";
+    var newWhen = newData.date ? newData.date + " às " + (newData.time || "19:00") + "h" : "sem data (volta pra gaveta, privado)";
+    if(oldWhen !== newWhen) out.push("Data/hora: de " + oldWhen + " para " + newWhen);
+    return out;
+  }
+  /* Payload do videos.update preservando o snippet/status atuais:
+     descricao, tags, categoria e idiomas voltam como estao — nada e
+     apagado. Reagendar = privacyStatus private + publishAt futuro. */
+  function buildUpdatePayload(apiVideo, opts){
+    var sn = (apiVideo && apiVideo.snippet) || {};
+    var st = (apiVideo && apiVideo.status) || {};
+    var parts = [], body = {id: apiVideo.id};
+    if(opts.changeTitle){
+      var snippet = {title: opts.title, categoryId: sn.categoryId || "20"};
+      if(typeof sn.description === "string") snippet.description = sn.description;
+      if(Array.isArray(sn.tags) && sn.tags.length) snippet.tags = sn.tags.slice();
+      if(sn.defaultLanguage) snippet.defaultLanguage = sn.defaultLanguage;
+      if(sn.defaultAudioLanguage) snippet.defaultAudioLanguage = sn.defaultAudioLanguage;
+      body.snippet = snippet;
+      parts.push("snippet");
+    }
+    if(opts.changeSchedule){
+      var status = {privacyStatus: "private"};
+      if(opts.publishAtISO) status.publishAt = opts.publishAtISO;
+      ["license","embeddable","publicStatsViewable","selfDeclaredMadeForKids"].forEach(function(k){
+        if(st[k] !== undefined) status[k] = st[k];
+      });
+      body.status = status;
+      parts.push("status");
+    }
+    return {part: parts.join(","), body: body};
+  }
+  /*PURE-END*/
+
   /* Grade sincronizada do YouTube Studio em 25/12/2026 às 12:08 (horário de Brasília). */
   var INITIAL = [
     v("v1","10 JOGOS ISOMÉTRICOS que a GALERA AMA (1 ficou GRÁTIS e outro tem 97 no Metacritic!)",
@@ -921,6 +1018,8 @@
         link: typeof item.link === "string" ? item.link : "",
         thumb: thumbOk && th.length < 3000000 ? th : "",
         notes: typeof item.notes === "string" ? item.notes : "",
+        ytDate: /^\d{4}-\d{2}-\d{2}$/.test(item.ytDate||"") ? item.ytDate : "",
+        checkAuto: !!item.checkAuto,
         checklist: {
           thumbnail: !!c.thumbnail, descricao: !!c.descricao, telaFinal: !!c.telaFinal,
           declaracoes: !!c.declaracoes, comentario: !!c.comentario
@@ -1012,6 +1111,7 @@
       var seeded = sanitize(seed.videos);
       if(seeded){
         videos = seeded;
+        videos.forEach(function(x){ if(!x.checkAuto) applyAutoChecklist(x); });
         if((seed.version || 1) < 3) migrateStudioSync(videos);
         save(); return;
       }
@@ -1020,11 +1120,13 @@
       var clean = sanitize(stored.videos);
       if(clean){
         videos = clean; stateUpdatedAt = stored.updatedAt || 0;
+        videos.forEach(function(x){ if(!x.checkAuto) applyAutoChecklist(x); });
         if((stored.version || 1) < 3){ migrateStudioSync(videos); save(); }
         return;
       }
     }
     videos = JSON.parse(JSON.stringify(INITIAL));
+    videos.forEach(function(x){ applyAutoChecklist(x); });
     save();
   }
 
@@ -1052,6 +1154,12 @@
     var c = item.checklist, n = 0;
     ["thumbnail","descricao","telaFinal","declaracoes","comentario"].forEach(function(k){ if(c[k]) n++; });
     return n;
+  }
+  function applyAutoChecklist(item, ytSnippet){
+    if(!item || !item.checklist) return;
+    if(thumbSources(item).length) item.checklist.thumbnail = true;
+    if(ytSnippet && typeof ytSnippet.description === "string" && ytSnippet.description.trim())
+      item.checklist.descricao = true;
   }
   function statusClass(s){
     return "st-" + s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"-");
@@ -1251,24 +1359,46 @@
       '</span></span>' + dateBox + '</button>';
   }
 
+  var nextTargetMs = 0;
+  function formatCountdown(ms){
+    var c = countdownParts(ms);
+    if(c.done) return "◷ É AGORA!";
+    return "◷ Em " + c.d + (c.d === 1 ? " dia " : " dias ") +
+      pad(c.h) + "h " + pad(c.m) + "m " + pad(c.s) + "s";
+  }
+  function tickCountdown(){
+    if(!nextTargetMs) return;
+    var el = $("countdownLive");
+    if(!el) return;
+    var ms = nextTargetMs - Date.now();
+    el.textContent = formatCountdown(ms);
+    if(ms <= 0){ nextTargetMs = 0; render(); }
+  }
+  setInterval(tickCountdown, 1000);
+
   function renderNext(){
     var upcoming = videos.filter(isScheduledFuture).sort(byDateTime);
     var card = $("nextCard");
     if(!upcoming.length){
+      nextTargetMs = 0;
       card.innerHTML = '<div class="next-main"><div class="next-top"><p class="next-label">Próximo vídeo programado</p></div>' +
         '<p class="next-title">Nenhum vídeo programado daqui pra frente</p>' +
         '<div class="next-meta"><span>Clique num dia do calendário para programar o próximo.</span></div></div>';
       return;
     }
     var item = upcoming[0];
-    var diff = Math.round((parseKey(item.date) - parseKey(toKey(new Date()))) / 86400000);
-    var when = diff === 0 ? "◷ HOJE!" : diff === 1 ? "◷ Amanhã" : "◷ Em " + diff + " dias";
+    nextTargetMs = new Date(item.date + "T" + (item.time || "19:00") + ":00-03:00").getTime();
+    var when;
+    if(nextTargetMs <= Date.now()){
+      when = "◷ Horário chegou — sincronize pra atualizar";
+      nextTargetMs = 0;
+    }else when = formatCountdown(nextTargetMs - Date.now());
     var n = checkCount(item);
     var link = safeLink(item.link);
     card.innerHTML =
       '<div class="next-flex">' + thumbHtml(item, "thumb-next") +
       '<div class="next-main">' +
-      '<div class="next-top"><span class="countdown">' + when + '</span>' +
+      '<div class="next-top"><span class="countdown" id="countdownLive">' + when + '</span>' +
       '<p class="next-label">Próximo vídeo programado</p></div>' +
       '<p class="next-title">' + esc(item.title) + '</p>' +
       '<div class="next-meta">' +
@@ -1310,7 +1440,7 @@
   function renderStats(){
     var programados = videos.filter(isScheduledFuture).length;
     var shorts = videos.filter(function(x){ return isScheduledFuture(x) && x.type === "Short"; }).length;
-    var semData = videos.filter(function(x){ return !x.date; }).length;
+    var semData = videos.filter(function(x){ return isRecentNoDate(x, toKey(new Date())); }).length;
     var clashCount = Object.keys(clashes.days).length;
     $("stats").innerHTML =
       '<div class="stat"><span class="stat-ico c">' + STAT_ICONS.cal + '</span><span><b>' + programados + '</b>Programados</span></div>' +
@@ -1338,11 +1468,13 @@
         (d.getDay() === 0 || d.getDay() === 6 ? " weekend" : "") +
         (key < todayKey ? " past-day" : "") +
         (key === todayKey ? " today" : "") + (clashes.days[key] ? " clash" : "");
-      html += '<div class="' + classes + '" data-day="' + key + '" role="button" tabindex="0" aria-label="Adicionar vídeo em ' + esc(fmtLong(key)) + '">' +
+      var sug = dayVideos.length ? null : suggestionFor(key, todayKey, videos.some(function(x){ return x.date === key && isScheduledFuture(x); }));
+      html += '<div class="' + classes + '" data-day="' + key + '"' + (sug ? ' data-suggest-time="' + sug.time + '" data-suggest-type="' + sug.type + '"' : '') + ' role="button" tabindex="0" aria-label="Adicionar vídeo em ' + esc(fmtLong(key)) + '">' +
         '<div class="day-num"><span>' + d.getDate() + '</span>' +
         (clashes.days[key] ? '<span class="clash-tag" title="Choque na grade">⚠<span class="clash-word"> choque</span></span>'
                            : (key === todayKey ? '<span class="today-tag">HOJE</span>' : '')) +
         '</div>' + dayVideos.map(chipHtml).join("") +
+        (sug ? '<span class="suggest-tag' + (sug.type === "Short" ? " short-sug" : "") + '">' + sug.label + '</span>' : '') +
         '<div class="day-add">＋ adicionar</div></div>';
     }
     $("calGrid").innerHTML = html;
@@ -1358,13 +1490,16 @@
       var dayVideos = videos.filter(function(x){ return x.date === key && matches(x) && visibleInGrade(x); }).sort(byDateTime);
       var classes = "week-day" + (key < todayKey ? " past-day" : "") +
         (key === todayKey ? " today" : "") + (clashes.days[key] ? " clash" : "");
-      html += '<div class="' + classes + '" data-day="' + key + '" role="button" tabindex="0" aria-label="Adicionar vídeo em ' + esc(fmtLong(key)) + '">' +
+      var sugW = dayVideos.length ? null : suggestionFor(key, todayKey, videos.some(function(x){ return x.date === key && isScheduledFuture(x); }));
+      html += '<div class="' + classes + '" data-day="' + key + '"' + (sugW ? ' data-suggest-time="' + sugW.time + '" data-suggest-type="' + sugW.type + '"' : '') + ' role="button" tabindex="0" aria-label="Adicionar vídeo em ' + esc(fmtLong(key)) + '">' +
         '<div class="week-day-head"><span class="wd">' + wdNames[d.getDay()] + '</span>' +
         '<span class="dn">' + d.getDate() + '</span>' +
         (clashes.days[key] ? '<span class="clash-tag">⚠ choque</span>'
                            : (key === todayKey ? '<span class="today-tag">HOJE</span>' : '')) +
         '</div>' +
-        (dayVideos.length ? dayVideos.map(chipHtml).join("") : '<div class="week-empty">—</div>') +
+        (dayVideos.length ? dayVideos.map(chipHtml).join("") :
+          (sugW ? '<span class="suggest-tag' + (sugW.type === "Short" ? " short-sug" : "") + '">' + sugW.label + '</span>'
+                : '<div class="week-empty">—</div>')) +
         '<div class="day-add">＋ adicionar</div></div>';
     }
     $("weekGrid").innerHTML = html;
@@ -1417,12 +1552,19 @@
       $("upcomingList").innerHTML = html;
     }
 
-    var noDate = videos.filter(function(x){ return !x.date && matches(x); })
-      .sort(function(a,b){ return a.title.localeCompare(b.title,"pt-BR"); });
-    $("noDateCount").textContent = noDate.length;
+    var todayK = toKey(new Date());
+    var drawerQ = ($("noDateSearch").value || "").trim().toLowerCase();
+    var recentNoDate = videos.filter(function(x){ return isRecentNoDate(x, todayK); });
+    var hiddenOld = videos.filter(function(x){ return !x.date; }).length - recentNoDate.length;
+    var noDate = recentNoDate.filter(function(x){
+      return matches(x) && (!drawerQ || x.title.toLowerCase().indexOf(drawerQ) >= 0);
+    }).sort(function(a,b){ return a.title.localeCompare(b.title,"pt-BR"); });
+    $("noDateCount").textContent = recentNoDate.length;
+    $("noDateNote").textContent = "Mostrando só os recentes (últimos 90 dias) e os já conhecidos da grade." +
+      (hiddenOld > 0 ? " " + hiddenOld + " não listado(s) antigo(s) fora da vista (nada foi apagado)." : "");
     $("noDateList").innerHTML = noDate.length
       ? noDate.map(itemHtml).join("")
-      : '<div class="empty">' + (filtering() ? "Nenhum vídeo sem data bate com esse filtro." : "Nada guardado sem data. 🎉") + "</div>";
+      : '<div class="empty">' + ((filtering() || drawerQ) ? "Nenhum vídeo sem data bate com esse filtro/busca." : "Nada guardado sem data. 🎉") + "</div>";
   }
 
   function render(){
@@ -1482,16 +1624,18 @@
     img.src = url;
   }
 
-  function openForm(item, presetDate){
+  function openForm(item, presetDate, preset){
     editingId = item ? item.id : null;
     $("formTitle").textContent = item ? "Editar vídeo" : "Novo vídeo";
     $("formSubtitle").textContent = item
       ? "Altere o que precisar e salve."
-      : (presetDate ? "Programando para " + fmtLong(presetDate) + "." : "Preencha e salve — fica guardado neste navegador.");
+      : (presetDate ? "Programando para " + fmtLong(presetDate) +
+          (preset ? " — horário sugerido do ritmo do canal (" + preset.type + " às " + preset.time + "h), pode trocar." : ".")
+          : "Preencha e salve — fica guardado neste navegador.");
     $("fTitle").value = item ? item.title : "";
     $("fDate").value = item ? item.date : (presetDate || "");
-    $("fTime").value = item ? item.time : "19:00";
-    $("fType").value = item ? item.type : "Longo";
+    $("fTime").value = item ? item.time : (preset ? preset.time : "19:00");
+    $("fType").value = item ? item.type : (preset ? preset.type : "Longo");
     $("fStatus").value = item ? item.status : "Programado";
     $("fChannel").value = item ? item.channel : "WAGNAOPLAY";
     $("fLink").value = item ? item.link : "";
@@ -1524,6 +1668,7 @@
       link: $("fLink").value.trim(),
       thumb: formThumb,
       notes: $("fNotes").value.trim(),
+      checkAuto: true,
       checklist: {
         thumbnail: $("cThumbnail").checked, descricao: $("cDescricao").checked,
         telaFinal: $("cTelaFinal").checked, declaracoes: $("cDeclaracoes").checked,
@@ -1543,21 +1688,31 @@
       return;
     }
     var wasEditing = !!editingId;
-    if(editingId){
-      var item = findVideo(editingId);
-      if(item) Object.assign(item, data);
-    }else{
-      data.id = "v" + Date.now().toString(36) + Math.floor(Math.random()*999);
-      videos.push(data);
+    var existing = editingId ? findVideo(editingId) : null;
+    function finishSave(ytMsg){
+      if(existing) Object.assign(existing, data);
+      else{
+        data.id = "v" + Date.now().toString(36) + Math.floor(Math.random()*999);
+        videos.push(data);
+      }
+      var savedOk = save();
+      closeForm(); render();
+      if(!savedOk) toast("⚠ Não coube no armazenamento do navegador — exporte o backup JSON pra não perder.", true);
+      else if(ytMsg) toast(ytMsg, ytMsg.indexOf("⚠") === 0);
+      else if(data.date && !visibleInGrade(data))
+        toast("✔ Salvo — mas fora da vista: a grade só mostra programados futuros (use “Mostrar postados” pra rever).", true);
+      else toast(wasEditing ? "✔ Vídeo salvo: " + data.title : "✔ Vídeo adicionado: " + data.title);
+      var after = computeClashes();
+      if(data.date && after.days[data.date]) toast("⚠ Atenção: choque na grade nesse dia!", true);
     }
-    var savedOk = save();
-    closeForm(); render();
-    if(!savedOk) toast("⚠ Não coube no armazenamento do navegador — exporte o backup JSON pra não perder.", true);
-    else if(data.date && !visibleInGrade(data))
-      toast("✔ Salvo — mas fora da vista: a grade só mostra programados futuros (use “Mostrar postados” pra rever).", true);
-    else toast(wasEditing ? "✔ Vídeo salvo: " + data.title : "✔ Vídeo adicionado: " + data.title);
-    var after = computeClashes();
-    if(data.date && after.days[data.date]) toast("⚠ Atenção: choque na grade nesse dia!", true);
+    if(existing){
+      confirmYtChange(existing, data, function(applied, msg){ finishSave(msg); }, function(e){
+        var err = $("formError");
+        err.textContent = "⚠ Não apliquei no YouTube nem salvei aqui: " + e.message;
+        err.className = "form-error show";
+        toast("⚠ Alteração não aplicada no YouTube.", true);
+      });
+    }else finishSave();
   });
 
   $("btnDelete").addEventListener("click", function(){
@@ -1582,6 +1737,69 @@
     openForm(copy);
     toast("⧉ Cópia criada — ajuste a data e salve.");
   });
+
+  /* ---------- alteração aqui muda no YouTube (com confirmação) ---------- */
+  function ytConnected(){ return !!(ytToken && Date.now() < ytTokenExp); }
+  function applyYtUpdate(item, newData){
+    var id = ytId(item.link);
+    var changeTitle = item.title !== newData.title;
+    var changeSchedule = (item.date || "") !== (newData.date || "") ||
+                         (newData.date && (item.time || "19:00") !== (newData.time || "19:00"));
+    var publishAtISO = null;
+    if(newData.date){
+      publishAtISO = spDateTimeISO(newData.date, newData.time);
+      if(new Date(publishAtISO).getTime() <= Date.now())
+        return Promise.reject(new Error("A nova data/hora precisa ser no futuro pra reagendar no YouTube."));
+    }
+    return ytFetch("videos?part=snippet,status&id=" + encodeURIComponent(id))
+    .then(function(body){
+      var current = body.items && body.items[0];
+      if(!current) throw new Error("Não achei esse vídeo no canal conectado. Confira se o login é do WAGNAOPLAY.");
+      var payload = buildUpdatePayload(current, {
+        title: newData.title, publishAtISO: publishAtISO,
+        changeTitle: changeTitle, changeSchedule: !!changeSchedule
+      });
+      return fetch("https://www.googleapis.com/youtube/v3/videos?part=" + payload.part, {
+        method: "PUT",
+        headers: {Authorization: "Bearer " + ytToken, "Content-Type": "application/json"},
+        body: JSON.stringify(payload.body)
+      }).then(function(res){
+        return res.json().catch(function(){ return {}; }).then(function(b){
+          if(!res.ok){
+            var msg = (b.error && b.error.message) || ("HTTP " + res.status);
+            if(res.status === 401) throw new Error("O login do Google expirou. Conecte de novo e tente outra vez.");
+            if(res.status === 403 && /insufficient|permission|scope/i.test(msg))
+              throw new Error("O login atual ainda é só de leitura. Aperte “Trocar de canal/conta” (ou conectar de novo) e permita a edição — aí a alteração aplica no YouTube.");
+            throw new Error("O YouTube recusou a alteração: " + msg);
+          }
+          return b;
+        });
+      });
+    });
+  }
+  /* Se conectado e ha mudanca de titulo/data num video do YouTube,
+     pede confirmacao listando o que muda; so entao aplica la.
+     onDone(applied:boolean) roda depois (salvar local). */
+  function confirmYtChange(item, newData, onDone, onError){
+    var changes = describeChanges(item, newData);
+    if(!ytId(item.link) || !changes.length){ onDone(false); return; }
+    if(!ytConnected()){
+      onDone(false, "⚠ Salvo só aqui no calendário — conecte com o Google pra alteração valer também no YouTube.");
+      return;
+    }
+    askConfirm("Aplicar também no YouTube?",
+      "Isso vai mudar no canal WAGNAOPLAY:\n• " + changes.join("\n• ") +
+      "\n\nNada muda lá sem você confirmar. Descrição, tags e capinha ficam como estão.",
+      function(){
+        toast("Aplicando no YouTube…");
+        applyYtUpdate(item, newData).then(function(){
+          onDone(true, "✔ Alteração aplicada no YouTube e salva aqui!");
+        }).catch(function(e){ onError(e); });
+      },
+      {yesLabel: "✔ Aplicar no YouTube", yesClass: "primary",
+       noLabel: "Salvar só aqui",
+       onNo: function(){ onDone(false, "✔ Salvo só aqui — no YouTube continua como estava."); }});
+  }
 
   /* ---------- capinha no formulário ---------- */
   $("fLink").addEventListener("input", function(){
@@ -1630,20 +1848,34 @@
   });
 
   /* ---------- confirmação ---------- */
-  var confirmCb = null;
-  function askConfirm(title, text, cb){
+  var confirmCb = null, confirmNoCb = null;
+  function askConfirm(title, text, cb, opts){
+    opts = opts || {};
     $("confirmTitle").textContent = title;
     $("confirmText").textContent = text;
+    $("confirmYes").textContent = opts.yesLabel || "Sim, confirmar";
+    $("confirmYes").className = "btn " + (opts.yesClass || "danger");
+    $("confirmNo").textContent = opts.noLabel || "Cancelar";
     confirmCb = cb;
+    confirmNoCb = opts.onNo || null;
     $("confirmOverlay").classList.add("open");
   }
-  $("confirmNo").addEventListener("click", function(){ $("confirmOverlay").classList.remove("open"); confirmCb = null; });
+  $("confirmNo").addEventListener("click", function(){
+    $("confirmOverlay").classList.remove("open");
+    var cb = confirmNoCb; confirmCb = null; confirmNoCb = null;
+    if(cb) cb();
+  });
   $("confirmYes").addEventListener("click", function(){
     $("confirmOverlay").classList.remove("open");
-    if(confirmCb) confirmCb();
-    confirmCb = null;
+    var cb = confirmCb; confirmCb = null; confirmNoCb = null;
+    if(cb) cb();
   });
 
+  function openDay(dayEl){
+    var t = dayEl.getAttribute("data-suggest-time");
+    var preset = t ? {time: t, type: dayEl.getAttribute("data-suggest-type") || "Longo"} : null;
+    openForm(null, dayEl.getAttribute("data-day"), preset);
+  }
   /* ---------- cliques: dia / vídeo ---------- */
   document.addEventListener("click", function(ev){
     var chip = ev.target.closest("[data-video]");
@@ -1653,12 +1885,12 @@
       return;
     }
     var day = ev.target.closest("[data-day]");
-    if(day) openForm(null, day.getAttribute("data-day"));
+    if(day) openDay(day);
   });
   document.addEventListener("keydown", function(ev){
     if((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches("[data-day]")){
       ev.preventDefault();
-      openForm(null, ev.target.getAttribute("data-day"));
+      openDay(ev.target);
     }
   });
 
@@ -1688,20 +1920,27 @@
     dragId = null;
     document.querySelectorAll(".drop-ok").forEach(function(el){ el.classList.remove("drop-ok"); });
     if(!item) return;
-    if(day){
+    if(day || noDate){
       ev.preventDefault();
-      item.date = day.getAttribute("data-day");
-      if(item.status === "Não listado") item.status = "Programado";
-      save(); render();
-      toast("📅 “" + item.title + "” movido para " + fmtShort(item.date) + ".");
-      var after = computeClashes();
-      if(after.days[item.date]) toast("⚠ Atenção: choque na grade nesse dia!", true);
-    }else if(noDate){
-      ev.preventDefault();
-      item.date = "";
-      if(item.status === "Programado") item.status = "Não listado";
-      save(); render();
-      toast("🗂 “" + item.title + "” foi para Sem data.");
+      var newData = {title: item.title,
+                     date: day ? day.getAttribute("data-day") : "",
+                     time: day ? (item.time || "19:00") : item.time};
+      var doMove = function(ytMsg){
+        item.date = newData.date;
+        if(day){
+          item.time = newData.time;
+          if(item.status === "Não listado") item.status = "Programado";
+        }else if(item.status === "Programado") item.status = "Não listado";
+        save(); render();
+        toast(ytMsg || (day ? "📅 “" + item.title + "” movido para " + fmtShort(item.date) + "."
+                            : "🗂 “" + item.title + "” foi para Sem data."),
+              !!(ytMsg && ytMsg.indexOf("⚠") === 0));
+        var after = computeClashes();
+        if(item.date && after.days[item.date]) toast("⚠ Atenção: choque na grade nesse dia!", true);
+      };
+      confirmYtChange(item, newData, function(applied, msg){ doMove(msg); }, function(e){
+        toast("⚠ Não movi: " + e.message, true);
+      });
     }
   });
 
@@ -1749,6 +1988,7 @@
     if(this.value && this.value !== "Programado" && !showPosted) setShowPosted(true);
   });
   $("btnNew").addEventListener("click", function(){ openForm(null, ""); });
+  $("noDateSearch").addEventListener("input", renderLists);
 
   /* ---------- backup / restaurar / baixar HTML ---------- */
   function downloadBlob(content, type, filename){
@@ -1814,12 +2054,13 @@
     toast("⬇ Arquivo HTML baixado — abre offline no PC e no celular.");
   });
 
-  /* ---------- sincronizar com o canal (Google, somente leitura) ---------- */
+  /* ---------- sincronizar com o canal (Google, leitura e edição com confirmação) ---------- */
   var CLIENT_ID_KEY = "wagnaoplay-calendario-client-id";
   /* Client ID já criado na conta dele (projeto "Calendario WAGNAOPLAY").
      Só entra se não houver outro salvo neste navegador. */
   var DEFAULT_CLIENT_ID = "853712204667-9n49o79nqjbh80e5ncag0i0snb52iktg.apps.googleusercontent.com";
   var LAST_SYNC_KEY = "wagnaoplay-calendario-last-sync";
+  var CONSENT_KEY = "wagnaoplay-calendario-google-consent";
   var ytToken = null;      /* só na memória — nunca salvo */
   var ytTokenExp = 0;
   var syncing = false;
@@ -1854,7 +2095,7 @@
       hint.textContent = "Client ID vazio ou incompleto — recarregue a página pra voltar o já criado pra você.";
     }else{
       btn.disabled = false;
-      hint.textContent = "Somente leitura — na tela do Google, escolha o canal WAGNAOPLAY.";
+      hint.textContent = "Leitura e edição só com confirmação — na tela do Google, escolha o canal WAGNAOPLAY.";
     }
     $("btnSyncAgain").disabled = !!syncing;
     $("btnSameTab").disabled = !!syncing;
@@ -1869,7 +2110,7 @@
         hour: "2-digit", minute: "2-digit", hourCycle: "h23"
       }).replace(", ", " às ");
       $("lastSyncText").innerHTML =
-        "✔ <b>Última sincronização pelo login do Google: " + esc(txt) + "</b> — direto do canal, somente leitura.";
+        "✔ <b>Última sincronização pelo login do Google: " + esc(txt) + "</b> — direto do canal.";
       return;
     }
     $("lastSyncText").innerHTML =
@@ -1922,7 +2163,7 @@
     p.set("client_id", clientId);
     p.set("redirect_uri", uri);
     p.set("response_type", "token");
-    p.set("scope", "https://www.googleapis.com/auth/youtube.readonly");
+    p.set("scope", "https://www.googleapis.com/auth/youtube");
     p.set("include_granted_scopes", "true");
     p.set("prompt", "select_account");
     p.set("state", state);
@@ -1939,11 +2180,11 @@
     if(code === "redirect_uri_mismatch")
       return "O Google recusou na etapa do retorno: o endereço de retorno desta página ainda não está cadastrado no Client ID. Manda o endereço de retorno mostrado no painel pra Muse cadastrar no Google e tenta de novo — não é a sua internet.";
     if(code === "access_denied")
-      return "O acesso foi negado na tela do Google. Aperte conectar de novo, escolha o canal WAGNAOPLAY e permita o acesso de leitura. Se aparecer “app não verificado”, confira se seu e-mail está como usuário de teste.";
+      return "O acesso foi negado na tela do Google. Aperte conectar de novo, escolha o canal WAGNAOPLAY e permita o acesso de leitura e edição. Se aparecer “app não verificado”, confira se seu e-mail está como usuário de teste.";
     if(code === "invalid_client" || code === "unauthorized_client")
       return "O Google recusou o Client ID (etapa: identificar o aplicativo). Recarregue a página pra voltar o Client ID já criado pra você e tenta de novo.";
     if(code === "invalid_scope")
-      return "O Google recusou a permissão pedida (etapa: escopo de leitura do YouTube). Manda print desta mensagem pra Muse.";
+      return "O Google recusou a permissão pedida (etapa: escopo do YouTube). Manda print desta mensagem pra Muse.";
     if(code === "server_error" || code === "temporarily_unavailable")
       return "O Google falhou do lado dele (etapa: tela de login). Espera um pouco e tenta de novo.";
     return "O Google devolveu um erro na etapa do login" + (code ? " (" + code + ")" : "") +
@@ -1972,6 +2213,7 @@
   }
   function acceptGoogleToken(token, expiresIn){
     ytToken = token; /* so na memoria — nunca salvo */
+    try{ localStorage.setItem(CONSENT_KEY, "1"); }catch(e){}
     ytTokenExp = Date.now() + Math.max(60, (parseInt(expiresIn, 10) || 3600) - 60) * 1000;
     $("btnSameTab").style.display = "none";
     syncYouTube();
@@ -2040,7 +2282,7 @@
 
   /* ---------- login principal: Google Identity Services ---------- */
   var GIS_SRC = "https://accounts.google.com/gsi/client";
-  var YT_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
+  var YT_SCOPE = "https://www.googleapis.com/auth/youtube"; /* leitura + edicao (so com confirmacao) */
   var gisLoadPromise = null;
 
   function gisReady(){
@@ -2124,7 +2366,7 @@
         authViaPopupRedirect("O login do Google não montou nesta página (etapa: preparar o Google Identity Services). Tentando o caminho alternativo…");
         return;
       }
-      syncStatus("Abrindo a janela do Google… nela, escolha o canal WAGNAOPLAY e permita o acesso de leitura.", "info");
+      syncStatus("Abrindo a janela do Google… nela, escolha o canal WAGNAOPLAY e permita o acesso de leitura e edição.", "info");
       try{
         client.requestAccessToken({prompt: "select_account"});
       }catch(e){
@@ -2147,13 +2389,39 @@
     authViaGis();
   }
 
+  function isSiteHost(){
+    return /(^|\.)github\.io$/.test(location.hostname) ||
+           location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  }
+  /* Ao abrir o site: se ja houve consentimento, tenta token silencioso
+     e sincroniza. Se bloquear/falhar, nada de erro feio — fica o botao. */
+  function tryAutoSync(){
+    if(syncing || ytConnected() || !isWebPage() || !isSiteHost() || !clientIdOk()) return;
+    var consent = "";
+    try{ consent = localStorage.getItem(CONSENT_KEY) || localStorage.getItem(LAST_SYNC_KEY) || ""; }catch(e){}
+    if(!consent) return;
+    loadGis().then(function(){
+      var client = google.accounts.oauth2.initTokenClient(gisTokenClientConfig(
+        clientIdValue(),
+        function(response){
+          if(response && response.access_token) acceptGoogleToken(response.access_token, response.expires_in);
+          else $("connectHint").textContent = "Sincronização automática não rolou desta vez — aperte conectar quando quiser.";
+        },
+        function(){
+          $("connectHint").textContent = "Sincronização automática não rolou desta vez — aperte conectar quando quiser.";
+        }
+      ));
+      client.requestAccessToken({prompt: ""});
+    }).catch(function(){ /* silencioso: botao manual continua */ });
+  }
+
   /* Fluxo reserva: popup + redirecionamento OAuth implicito. */
   function authViaPopupRedirect(note){
     var prefix = note ? note + " " : "";
     var url = newAuthUrl();
     authMessageReceived = false;
     $("btnSameTab").style.display = "none";
-    syncStatus(prefix + "Abrindo a janela do Google… nela, escolha o canal WAGNAOPLAY e permita o acesso de leitura.", "info");
+    syncStatus(prefix + "Abrindo a janela do Google… nela, escolha o canal WAGNAOPLAY e permita o acesso de leitura e edição.", "info");
     var popup = null;
     try{ popup = window.open(url, "wagnaoplayGoogleLogin", "width=520,height=680,menubar=no,toolbar=no"); }catch(e){}
     if(!popup || popup.closed){
@@ -2343,13 +2611,15 @@
           /* preserva checklist, observações, tipo e capinha enviada por upload */
           if(thumbUrl && existing.thumb !== "off" && !/^data:/.test(existing.thumb || ""))
             existing.thumb = thumbUrl;
+          if(publishedAt) existing.ytDate = spParts(publishedAt).date;
+          applyAutoChecklist(existing, sn);
           if(st.privacyStatus === "private" && !existing.notes)
             existing.notes = "Privado no YouTube.";
           var after = JSON.stringify([existing.title, existing.date, existing.time,
                                        existing.status, existing.link, existing.thumb]);
           if(before !== after) atualizados++;
         }else{
-          videos.push({
+          var novo = {
             id: "yt" + yt.id,
             title: sn.title || "(sem título)",
             date: when.date, time: when.time,
@@ -2359,8 +2629,11 @@
             link: "https://youtu.be/" + yt.id,
             thumb: thumbUrl,
             notes: st.privacyStatus === "private" ? "Privado no YouTube." : "",
+            ytDate: publishedAt ? spParts(publishedAt).date : "",
             checklist: blankCheck()
-          });
+          };
+          applyAutoChecklist(novo, sn);
+          videos.push(novo);
           novos++;
         }
       });
@@ -2370,7 +2643,7 @@
       try{ localStorage.setItem(LAST_SYNC_KEY, new Date().toISOString()); }catch(e){}
       showLastSync();
       syncStatus("✔ Sincronizado com " + channelTitle + "! " +
-        programados + " programado(s), " + gaveta + " não listado(s)/privado(s) na gaveta, " +
+        programados + " programado(s), " + gaveta + " não listado(s)/privado(s) (gaveta mostra só recentes e conhecidos), " +
         atualizados + " atualizado(s), " + novos + " novo(s) na grade" +
         (ignorados ? " (" + ignorados + " público(s) já postado(s) fora da grade — só entram programados e não listados)" : "") + "." +
         (savedOk ? "" : " ⚠ Mas não coube no armazenamento do navegador — exporte o backup JSON."), "ok");
@@ -2427,7 +2700,7 @@
     });
     $("btnSameTab").addEventListener("click", function(){
       if(!clientIdOk()){ syncStatus("O Client ID está vazio ou incompleto — recarregue a página pra voltar o já criado pra você.", "err"); return; }
-      syncStatus("Abrindo o login do Google nesta aba… escolha o canal WAGNAOPLAY e permita o acesso de leitura.", "info");
+      syncStatus("Abrindo o login do Google nesta aba… escolha o canal WAGNAOPLAY e permita o acesso de leitura e edição.", "info");
       window.location.assign(newAuthUrl());
     });
     $("btnSyncAgain").addEventListener("click", function(){
@@ -2439,14 +2712,195 @@
       authAndSync(); /* prompt=select_account: o Google pede pra escolher a conta/canal de novo */
     });
 
-    handleAuthReturn();
+    if(!handleAuthReturn()) setTimeout(tryAutoSync, 700);
   }
+
+  /* ---------- instalar como aplicativo (PWA no site) ---------- */
+  var deferredInstall = null;
+  function initPwa(){
+    /* manifest.webmanifest, sw.js e icon-512.png ficam ao lado do
+       index.html no repositorio do site. So referencia/registra no
+       site https (github.io) ou localhost — arquivo local e previa
+       nao quebram. */
+    if(isSiteHost() && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
+      var link = document.createElement("link");
+      link.rel = "manifest"; link.href = "manifest.webmanifest";
+      document.head.appendChild(link);
+      var icon = document.createElement("link");
+      icon.rel = "apple-touch-icon"; icon.href = "icon-512.png";
+      document.head.appendChild(icon);
+      if("serviceWorker" in navigator){
+        navigator.serviceWorker.register("sw.js").catch(function(){ /* sem SW, site segue normal */ });
+      }
+    }
+    window.addEventListener("beforeinstallprompt", function(ev){
+      ev.preventDefault();
+      deferredInstall = ev;
+      $("btnInstall").hidden = false;
+    });
+    window.addEventListener("appinstalled", function(){
+      deferredInstall = null;
+      $("btnInstall").hidden = true;
+      toast("📲 Calendário instalado como aplicativo!");
+    });
+    $("btnInstall").addEventListener("click", function(){
+      if(!deferredInstall) return;
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(function(choice){
+        if(choice && choice.outcome === "accepted") $("btnInstall").hidden = true;
+        deferredInstall = null;
+      }).catch(function(){ deferredInstall = null; });
+    });
+  }
+
+  /* ---------- exportar grade em imagem (PNG) ---------- */
+  function loadThumbImage(item){
+    var sources = thumbSources(item);
+    if(!sources.length) return Promise.resolve(null);
+    return new Promise(function(resolve){
+      var img = new Image();
+      var done = false;
+      var timer = setTimeout(function(){ finish(null); }, 6000);
+      function finish(v){ if(!done){ done = true; clearTimeout(timer); resolve(v); } }
+      img.crossOrigin = "anonymous";
+      img.onload = function(){ finish(img); };
+      img.onerror = function(){
+        if(sources[1] && img.src !== sources[1]){ img.src = sources[1]; }
+        else finish(null);
+      };
+      img.src = sources[0];
+    });
+  }
+  function rr(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else ctx.rect(x, y, w, h);
+  }
+  function wrapLines(ctx, text, maxWidth, maxLines){
+    var words = String(text).split(/\s+/), lines = [], line = "";
+    for(var i = 0; i < words.length; i++){
+      var test = line ? line + " " + words[i] : words[i];
+      if(ctx.measureText(test).width > maxWidth && line){
+        lines.push(line); line = words[i];
+        if(lines.length === maxLines) break;
+      }else line = test;
+    }
+    if(lines.length < maxLines && line) lines.push(line);
+    if(lines.length === maxLines){
+      var joined = lines.join(" ");
+      if(joined.length < String(text).length){
+        var last = lines[maxLines - 1];
+        while(last.length && ctx.measureText(last + "…").width > maxWidth) last = last.slice(0, -1);
+        lines[maxLines - 1] = last.replace(/\s+$/, "") + "…";
+      }
+    }
+    return lines;
+  }
+  function exportGradePng(){
+    var upcoming = videos.filter(isScheduledFuture).sort(byDateTime);
+    if(!upcoming.length){ toast("⚠ Nenhum vídeo programado pra exportar.", true); return; }
+    var btn = $("btnExportPng");
+    btn.disabled = true;
+    toast("🖼 Gerando imagem da grade…");
+    Promise.all(upcoming.map(loadThumbImage)).then(function(images){
+      var W = 1600, rowH = 150, headH = 215, footH = 76;
+      var H = headH + upcoming.length * rowH + footH;
+      var canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext("2d");
+      var grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "#081226"); grad.addColorStop(1, "#050b18");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      var bar = ctx.createLinearGradient(0, 0, W, 0);
+      bar.addColorStop(0, "#facc15"); bar.addColorStop(1, "#22d3ee");
+      ctx.fillStyle = bar; ctx.fillRect(0, 0, W, 8);
+      ctx.textBaseline = "alphabetic";
+      ctx.font = "900 64px 'Segoe UI', system-ui, Arial, sans-serif";
+      ctx.fillStyle = "#f2f6ff"; ctx.fillText("WAGNAO", 56, 102);
+      var wW = ctx.measureText("WAGNAO").width;
+      ctx.fillStyle = "#22d3ee"; ctx.fillText("PLAY", 56 + wW, 102);
+      ctx.font = "700 30px 'Segoe UI', system-ui, Arial, sans-serif";
+      ctx.fillStyle = "#9db1cf";
+      ctx.fillText("Calendário de Vídeos — próximos programados", 58, 150);
+      ctx.font = "600 24px 'Segoe UI', system-ui, Arial, sans-serif";
+      ctx.fillStyle = "#7186a8";
+      ctx.fillText(upcoming.length + " vídeo(s) na grade · gerado em " +
+        new Date().toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit", year:"numeric"}) +
+        " · horário de Brasília", 58, 190);
+
+      upcoming.forEach(function(item, i){
+        var y = headH + i * rowH + 8;
+        rr(ctx, 48, y, W - 96, rowH - 16, 18);
+        ctx.fillStyle = "rgba(16,29,51,.92)"; ctx.fill();
+        ctx.strokeStyle = "#1d2f4e"; ctx.lineWidth = 2; ctx.stroke();
+        /* capinha 16:9 inteira */
+        var tx = 68, ty = y + 14, tw = 188, th = 106;
+        ctx.save();
+        rr(ctx, tx, ty, tw, th, 12); ctx.clip();
+        if(images[i]){
+          var img = images[i];
+          var scale = Math.max(tw / img.naturalWidth, th / img.naturalHeight);
+          var dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+          ctx.drawImage(img, tx + (tw - dw) / 2, ty + (th - dh) / 2, dw, dh);
+        }else{
+          var pg = ctx.createLinearGradient(tx, ty, tx + tw, ty + th);
+          pg.addColorStop(0, "#16294a"); pg.addColorStop(1, "#0a1120");
+          ctx.fillStyle = pg; ctx.fillRect(tx, ty, tw, th);
+          ctx.fillStyle = "#22d3ee";
+          ctx.font = "900 44px 'Segoe UI', Arial, sans-serif";
+          ctx.fillText("▶", tx + tw / 2 - 20, ty + th / 2 + 16);
+        }
+        ctx.restore();
+        /* data */
+        var d = parseKey(item.date);
+        ctx.fillStyle = "#facc15";
+        ctx.font = "900 46px 'Segoe UI', system-ui, Arial, sans-serif";
+        ctx.fillText(String(d.getDate()), 292, y + 66);
+        ctx.fillStyle = "#9db1cf";
+        ctx.font = "800 22px 'Segoe UI', system-ui, Arial, sans-serif";
+        ctx.fillText(d.toLocaleDateString("pt-BR", {month:"short"}).replace(".", "").toUpperCase() +
+          " · " + d.toLocaleDateString("pt-BR", {weekday:"short"}).replace(".", ""), 292, y + 98);
+        /* titulo + meta */
+        ctx.fillStyle = "#f2f6ff";
+        ctx.font = "800 31px 'Segoe UI', system-ui, Arial, sans-serif";
+        var lines = wrapLines(ctx, item.title, W - 470, 2);
+        lines.forEach(function(line, li){ ctx.fillText(line, 420, y + 58 + li * 38); });
+        ctx.fillStyle = item.type === "Short" ? "#f472b6" : "#22d3ee";
+        ctx.font = "900 24px 'Segoe UI', system-ui, Arial, sans-serif";
+        ctx.fillText((item.time ? item.time + "h" : "hora a conferir") + " · " +
+          item.type.toUpperCase() + " · PROGRAMADO", 420, y + 58 + lines.length * 38 + 6);
+      });
+
+      ctx.fillStyle = "#7186a8";
+      ctx.font = "600 23px 'Segoe UI', system-ui, Arial, sans-serif";
+      ctx.fillText("fluxosonorooficial.github.io/calendario-wagnaoplay", 56, H - 30);
+
+      var finish = function(blob){
+        btn.disabled = false;
+        if(blob){ downloadBlob(blob, "image/png", "calendario-wagnaoplay-grade.png"); }
+        else{
+          var a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = "calendario-wagnaoplay-grade.png";
+          document.body.appendChild(a); a.click(); a.remove();
+        }
+        toast("🖼 Imagem da grade baixada!");
+      };
+      if(canvas.toBlob) canvas.toBlob(finish, "image/png");
+      else finish(null);
+    }).catch(function(){
+      btn.disabled = false;
+      toast("⚠ Não consegui gerar a imagem agora. Tenta de novo.", true);
+    });
+  }
+  $("btnExportPng").addEventListener("click", exportGradePng);
 
   /* ---------- início ---------- */
   load();
   render();
   applyView();
   initSyncPanel();
+  initPwa();
 })();
 </script>
 </body>
